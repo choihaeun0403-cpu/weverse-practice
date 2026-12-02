@@ -490,4 +490,374 @@
       <span class="sync-dot"></span>
       <span id="syncText">표준 서버 시간 동기화 중...</span>
     </div>
-    <div class="current
+    <div class="current-time" id="clock">00:00:00<span class="ms">.00</span></div>
+    
+    <!-- 목표 오픈 시각 명시 영역 -->
+    <div class="target-time-notice" id="targetNoticeDisplay">목표 오픈 시각: 계산 중...</div>
+
+    <div class="offset-controls">
+      <span>오차 보정(<span id="offsetDisplay">0.0</span>초):</span>
+      <button type="button" class="btn-tiny" onclick="adjustOffset(-100)">-0.1초</button>
+      <button type="button" class="btn-tiny" onclick="adjustOffset(100)">+0.1초</button>
+      <button type="button" class="btn-tiny" onclick="syncServerTime()">재동기화</button>
+    </div>
+
+    <div class="control-panel">
+      <div class="control-row">
+        <label for="showSelect">목표 방송</label>
+        <div class="control-inputs">
+          <select id="showSelect">
+            <option value="261126 Mnet 엠카운트다운">Mnet 엠카운트다운</option>
+            <option value="261127 KBS 뮤직뱅크" selected>KBS 뮤직뱅크</option>
+            <option value="261128 MBC 쇼! 음악중심">MBC 쇼! 음악중심</option>
+            <option value="261129 SBS 인기가요">SBS 인기가요</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label>오픈 시각</label>
+        <div class="control-inputs">
+          <input type="time" id="targetTimeInput" step="1">
+          <button type="button" class="btn-quick" id="set10SecBtn">10초 뒤 설정</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label for="capacityInput">모집 정원</label>
+        <div class="control-inputs">
+          <input type="number" id="capacityInput" value="350" min="10" max="5000" step="10">
+          <span style="color:#ccc; font-size:12px;">명</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- [1단계] 개인정보 입력 + 객관식 선택지 통합 폼 화면 -->
+  <div id="formStep" class="content">
+    <!-- 신청자 이름 -->
+    <div class="form-card">
+      <label class="card-label" for="userName">신청자 이름을 입력해 주세요. <span class="req">(필수)</span></label>
+      <input type="text" id="userName" class="input-text" placeholder="신분증과 동일한 이름 입력">
+    </div>
+
+    <!-- 전화번호 입력 칸 -->
+    <div class="form-card">
+      <label class="card-label" for="userPhone">전화번호를 입력해 주세요. <span class="req">(필수)</span></label>
+      <div class="phone-input-wrap">
+        <select id="countryCode" class="country-select">
+          <option value="+82" selected>+82</option>
+          <option value="+81">+81</option>
+          <option value="+1">+1</option>
+        </select>
+        <div class="phone-divider"></div>
+        <input type="tel" id="userPhone" class="phone-input" maxlength="11" placeholder="01012345678 ('-' 제외)">
+      </div>
+    </div>
+
+    <!-- 생년월일 입력 칸 -->
+    <div class="form-card">
+      <label class="card-label" for="userBirth">생년월일을 입력해 주세요. <span class="req">(필수)</span></label>
+      <div class="card-subtext">신청 일자를 기준으로 만 15세 이상만 신청할 수 있습니다.</div>
+      <input type="text" id="userBirth" class="input-text" maxlength="8" placeholder="예: 20050815">
+      <div class="card-helper">연, 월, 일 순으로 입력해 주세요.</div>
+    </div>
+
+    <!-- 참여를 희망하는 이벤트명 객관식 선택지 -->
+    <div class="form-card">
+      <label class="card-label">참여를 희망하는 이벤트명 선택 <span class="req">(필수)</span></label>
+      <div class="card-subtext">하나만 선택할 수 있습니다. (목표: <strong id="targetHintText" style="color:#00a89d;">261127 KBS 뮤직뱅크</strong>)</div>
+      <div class="radio-list" id="radioList">
+        <!-- JS에서 선택지가 생성됩니다 -->
+      </div>
+    </div>
+
+    <!-- 약관 안내 문구 -->
+    <div class="form-card">
+      <div class="agree-notice-title">이용약관을 확인했으며, 개인정보 수집·이용 및 제공에 동의합니다.</div>
+      <div class="agree-sub">
+        <span>개인정보 수집 이용 동의</span>
+        <span>∨</span>
+      </div>
+      <div class="agree-sub">
+        <span>개인정보 제3자 제공 동의</span>
+        <span>∨</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 신청하기 버튼 -->
+  <div id="formFooter" class="bottom-area">
+    <button type="button" id="finalSubmitBtn" class="btn-submit">신청하기</button>
+  </div>
+
+  <!-- [2단계] 신청 상세 및 완료 피드백 화면 -->
+  <div id="completeStep" class="complete-screen hidden">
+    <div class="complete-box">
+      <div class="status-icon" id="statusIcon">✓</div>
+      <div class="complete-title" id="completeTitle">이벤트 신청이 완료되었습니다</div>
+
+      <div class="result-card" id="resultSummary"></div>
+      <div class="feedback-card" id="feedbackBox"></div>
+
+      <button type="button" class="btn-retry" id="retryBtn">다시 연습하기 (10초 뒤 오픈)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const clockEl = document.getElementById('clock');
+  const syncText = document.getElementById('syncText');
+  const offsetDisplay = document.getElementById('offsetDisplay');
+  const showSelect = document.getElementById('showSelect');
+  const targetHintText = document.getElementById('targetHintText');
+  const targetNoticeDisplay = document.getElementById('targetNoticeDisplay');
+  const radioList = document.getElementById('radioList');
+  const headerTitle = document.getElementById('headerTitle');
+
+  const targetTimeInput = document.getElementById('targetTimeInput');
+  const set10SecBtn = document.getElementById('set10SecBtn');
+  const capacityInput = document.getElementById('capacityInput');
+  
+  const formStep = document.getElementById('formStep');
+  const formFooter = document.getElementById('formFooter');
+  const finalSubmitBtn = document.getElementById('finalSubmitBtn');
+
+  const completeStep = document.getElementById('completeStep');
+  const statusIcon = document.getElementById('statusIcon');
+  const completeTitle = document.getElementById('completeTitle');
+  const resultSummary = document.getElementById('resultSummary');
+  const feedbackBox = document.getElementById('feedbackBox');
+  const retryBtn = document.getElementById('retryBtn');
+
+  const DECOY_OPTIONS = [
+    "I Want You",
+    "ENGENE"
+  ];
+
+  let serverOffsetMs = 0;
+  let targetTimestamp = null;
+
+  function getServerNow() {
+    return new Date(Date.now() + serverOffsetMs);
+  }
+
+  async function syncServerTime() {
+    syncText.textContent = "서버 표준시 측정 중...";
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3000); // 3초 타임아웃
+      const response = await fetch('https://worldtimeapi.org/api/timezone/Asia/Seoul', { 
+        cache: 'no-store',
+        signal: controller.signal 
+      });
+      clearTimeout(timeoutId);
+      const data = await response.json();
+      
+      const t1 = Date.now();
+      const serverTime = new Date(data.datetime).getTime();
+      serverOffsetMs = Math.round(serverTime - t1);
+
+      syncText.textContent = `표준 서버시 동기화 완료 (오차 ${serverOffsetMs}ms)`;
+      updateOffsetDisplay();
+      setTargetSecondsFromNow(10);
+    } catch (e) {
+      // API 차단이나 타임아웃 시 기기 시간으로 안전하게 대체 (화면 멈춤 방지)
+      serverOffsetMs = 0;
+      syncText.textContent = "기기 표준시 모드 (정상 작동 중)";
+      updateOffsetDisplay();
+      setTargetSecondsFromNow(10);
+    }
+  }
+
+  function adjustOffset(deltaMs) {
+    serverOffsetMs += deltaMs;
+    updateOffsetDisplay();
+  }
+
+  function updateOffsetDisplay() {
+    offsetDisplay.textContent = (serverOffsetMs / 1000).toFixed(1);
+  }
+
+  function renderRadioOptions() {
+    const selectedShow = showSelect.value;
+    targetHintText.textContent = selectedShow;
+
+    const options = [DECOY_OPTIONS[0], selectedShow, DECOY_OPTIONS[1]];
+    radioList.innerHTML = options.map(opt => `
+      <label class="radio-item">
+        <input type="radio" name="schedule" value="${opt}">
+        <span>${opt}</span>
+      </label>
+    `).join('');
+  }
+
+  showSelect.addEventListener('change', renderRadioOptions);
+
+  function updateTargetNotice() {
+    if (!targetTimestamp) return;
+    const tDate = new Date(targetTimestamp);
+    const hh = String(tDate.getHours()).padStart(2, '0');
+    const mm = String(tDate.getMinutes()).padStart(2, '0');
+    const ss = String(tDate.getSeconds()).padStart(2, '0');
+    targetNoticeDisplay.textContent = `목표 오픈 시각: ${hh}시 ${mm}분 ${ss}초 00밀리초`;
+  }
+
+  function setTargetSecondsFromNow(seconds) {
+    const now = getServerNow();
+    const target = new Date(now.getTime() + seconds * 1000);
+    target.setMilliseconds(0);
+    targetTimestamp = target.getTime();
+
+    const hh = String(target.getHours()).padStart(2, '0');
+    const mm = String(target.getMinutes()).padStart(2, '0');
+    const ss = String(target.getSeconds()).padStart(2, '0');
+    targetTimeInput.value = `${hh}:${mm}:${ss}`;
+    updateTargetNotice();
+  }
+
+  targetTimeInput.addEventListener('change', () => {
+    if (!targetTimeInput.value) return;
+    const [hh, mm, ss = 0] = targetTimeInput.value.split(':').map(Number);
+    const target = getServerNow();
+    target.setHours(hh, mm, ss, 0);
+    targetTimestamp = target.getTime();
+    updateTargetNotice();
+  });
+
+  set10SecBtn.addEventListener('click', () => {
+    setTargetSecondsFromNow(10);
+  });
+
+  renderRadioOptions();
+  syncServerTime();
+
+  function updateClock() {
+    const now = getServerNow();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    const ms = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
+
+    clockEl.innerHTML = `${hh}:${mm}:${ss}<span class="ms">.${ms}</span>`;
+
+    requestAnimationFrame(updateClock);
+  }
+  requestAnimationFrame(updateClock);
+
+  finalSubmitBtn.addEventListener('click', () => {
+    const clickTime = getServerNow().getTime();
+
+    if (targetTimestamp && clickTime < targetTimestamp) {
+      const earlySec = ((targetTimestamp - clickTime) / 1000).toFixed(2);
+      alert(`아직 신청 가능한 시간이 아닙니다! (오픈 시각보다 ${earlySec}초 빠릅니다)\n상단 시계를 보고 정각에 맞춰 다시 눌러주세요.`);
+      return;
+    }
+
+    const userName = document.getElementById('userName').value.trim();
+    const countryCode = document.getElementById('countryCode').value;
+    const userPhone = document.getElementById('userPhone').value.trim();
+    const userBirth = document.getElementById('userBirth').value.trim();
+    const selectedSchedule = document.querySelector('input[name="schedule"]:checked');
+
+    if (!userName) {
+      alert('신청자 이름을 입력해 주세요.');
+      return;
+    }
+    if (!userPhone) {
+      alert('전화번호를 입력해 주세요.');
+      return;
+    }
+    if (!userBirth) {
+      alert('생년월일 8자리를 입력해 주세요.');
+      return;
+    }
+    if (!selectedSchedule) {
+      alert('참여를 희망하는 이벤트명을 선택해 주세요.');
+      return;
+    }
+
+    const totalElapsed = (clickTime - targetTimestamp) / 1000;
+
+    const capacity = Math.max(10, parseInt(capacityInput.value, 10) || 350);
+    const targetShow = showSelect.value;
+
+    const minHumanTime = 0.25;
+    const cutoffTime = Number((minHumanTime + (capacity / 100) * 0.65).toFixed(2));
+
+    let estimatedRank;
+    if (totalElapsed <= minHumanTime) {
+      estimatedRank = Math.max(1, Math.floor((totalElapsed / minHumanTime) * 15));
+    } else {
+      estimatedRank = Math.floor(((totalElapsed - minHumanTime) / (cutoffTime - minHumanTime)) * capacity);
+    }
+    if (estimatedRank < 1) estimatedRank = 1;
+
+    const isSuccess = totalElapsed <= cutoffTime;
+    const diffSec = Math.abs(totalElapsed - cutoffTime).toFixed(2);
+    const isCorrectOption = selectedSchedule.value === targetShow;
+
+    headerTitle.textContent = '신청 상세';
+
+    if (isSuccess && isCorrectOption) {
+      statusIcon.className = 'status-icon success';
+      statusIcon.textContent = '✓';
+      completeTitle.textContent = '이벤트 신청이 완료되었습니다';
+    } else if (!isCorrectOption) {
+      statusIcon.className = 'status-icon fail';
+      statusIcon.textContent = '!';
+      completeTitle.textContent = '신청 완료 (선택지 오답)';
+    } else {
+      statusIcon.className = 'status-icon fail';
+      statusIcon.textContent = '✕';
+      completeTitle.textContent = '이벤트 신청이 완료되었습니다 (정원 초과)';
+    }
+
+    resultSummary.innerHTML = `
+      <div>• <strong>신청자:</strong> ${userName} (${userBirth})</div>
+      <div>• <strong>연락처:</strong> ${countryCode} ${userPhone}</div>
+      <div>• <strong>선택 이벤트:</strong> ${selectedSchedule.value} ${isCorrectOption ? '✅' : '❌(오답)'}</div>
+      <div>• <strong>설정 정원 / 예상 등수:</strong> ${capacity}명 중 <strong>약 ${estimatedRank}등</strong></div>
+      <div>• <strong>클릭 반응 속도:</strong> 정각 후 <strong>${totalElapsed.toFixed(2)}초</strong> (정원 마감 컷: ${cutoffTime}초)</div>
+    `;
+
+    if (!isCorrectOption) {
+      feedbackBox.className = 'feedback-card fail';
+      feedbackBox.innerHTML = `
+        <span class="feedback-title">⚠️ 이벤트 선택 오류 피드백</span>
+        목표 이벤트는 <strong>[${targetShow}]</strong>입니다. 정각 전에 미리 이름, 전화번호, 생년월일 및 이벤트 선택까지 모두 완료해 두세요!
+      `;
+    } else if (isSuccess) {
+      feedbackBox.className = 'feedback-card success';
+      feedbackBox.innerHTML = `
+        <span class="feedback-title">🎉 합격 안정권! (커트라인보다 ${diffSec}초 빠름)</span>
+        • 정각 오픈 후 제출 반응 속도: <strong>${totalElapsed.toFixed(2)}초</strong><br>
+        미리 모든 항목을 입력·선택해 두고 정각에 정확히 누르셨습니다!
+      `;
+    } else {
+      feedbackBox.className = 'feedback-card fail';
+      feedbackBox.innerHTML = `
+        <span class="feedback-title">⏱️ 정원 안에 들려면 최소 ${diffSec}초 더 빨라야 합니다!</span>
+        ${capacity}명 정원 마감 컷(<strong>${cutoffTime}초</strong>)보다 <strong>${diffSec}초</strong> 늦었습니다.<br><br>
+        💡 <strong>팁:</strong> 상단에 표시되는 <strong>목표 오픈 시각</strong>을 눈여겨보며 정확히 00초 00밀리초에 맞춰 <strong>[신청하기]</strong>를 눌러보세요!
+      `;
+    }
+
+    formStep.classList.add('hidden');
+    formFooter.classList.add('hidden');
+    completeStep.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+
+  retryBtn.addEventListener('click', () => {
+    headerTitle.textContent = '이벤트 신청';
+    completeStep.classList.add('hidden');
+    formStep.classList.remove('hidden');
+    formFooter.classList.remove('hidden');
+    setTargetSecondsFromNow(10);
+    window.scrollTo(0, 0);
+  });
+</script>
+
+</body>
+</html>
