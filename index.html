@@ -836,12 +836,80 @@
     const hh = String(target.getHours()).padStart(2, '0');
     const mm = String(target.getMinutes()).padStart(2, '0');
     const ss = String(target.getSeconds()).padStart(2, '0');
-    targetTimeInput.value = `${hh}:${mm}:${ss}`; updateTargetNotice(); renderRadioOptions(); }  targetTimeInput.addEventListener('change', () => { if (!targetTimeInput.value) return; const [hh, mm, ss = 0] = targetTimeInput.value.split(':').map(Number); const target = getServerNow(); target.setHours(hh, mm, ss, 0); targetTimestamp = target.getTime(); updateTargetNotice(); });  set10SecBtn.addEventListener('click', () => { setTargetSecondsFromNow(10); });  renderRadioOptions(); syncServerTime();  function updateClock() { const now = getServerNow(); const hh = String(now.getHours()).padStart(2, '0'); const mm = String(now.getMinutes()).padStart(2, '0'); const ss = String(now.getSeconds()).padStart(2, '0'); const ms = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');  const timeHtml = `${hh}:${mm}:${ss}<span class="ms">.${ms}</span>`; clockEl.innerHTML = timeHtml; if (footerClockEl) { footerClockEl.innerHTML = timeHtml; }  requestAnimationFrame(updateClock); } requestAnimationFrame(updateClock);  // 로컬 스토리지 기록 관리 함수들 function getHistory() { try { return JSON.parse(localStorage.getItem('formlim_history')) \vert{}\vert{} []; } catch(e) { return []; } }  function saveRecord(record) { const history = getHistory(); history.unshift(record); // 최신 기록이 위로 오도록 if (history.length > 20) history.pop(); // 최대 20개 유지 localStorage.setItem('formlim_history', JSON.stringify(history)); }  function clearHistory() { if (confirm('모든 연습 기록을 초기화하시겠습니까?')) { localStorage.removeItem('formlim_history'); updateResultsUI(null, getHistory()); } }  function updateResultsUI(currentRecord, history) { // 1. 최고 기록(PB) 계산 (합격한 기록 중 반응속도가 가장 빠른 것) const successRecords = history.filter(item => item.isSuccess); if (successRecords.length > 0) { successRecords.sort((a, b) => a.elapsed - b.elapsed); const pb = successRecords[0]; pbContent.innerHTML = `⚡ 최고 반응 속도: <strong>+${pb.elapsed.toFixed(2)}초</strong> (예상 ${pb.rank}등 / ${pb.capacity}명)`;
+    targetTimeInput.value = `${hh}:${mm}:${ss}`;
+    updateTargetNotice();
+    renderRadioOptions();
+  }
+
+  targetTimeInput.addEventListener('change', () => {
+    if (!targetTimeInput.value) return;
+    const [hh, mm, ss = 0] = targetTimeInput.value.split(':').map(Number);
+    const target = getServerNow();
+    target.setHours(hh, mm, ss, 0);
+    targetTimestamp = target.getTime();
+    updateTargetNotice();
+  });
+
+  set10SecBtn.addEventListener('click', () => {
+    setTargetSecondsFromNow(10);
+  });
+
+  renderRadioOptions();
+  syncServerTime();
+
+  // 안정적인 시계 렌더링 루프 (애니메이션 프레임 + 인터벌 백업 이중 안전장치)
+  function updateClock() {
+    const now = getServerNow();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    const ms = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
+
+    const timeHtml = `${hh}:${mm}:${ss}<span class="ms">.${ms}</span>`;
+    if (clockEl) clockEl.innerHTML = timeHtml;
+    if (footerClockEl) footerClockEl.innerHTML = timeHtml;
+  }
+
+  function clockLoop() {
+    updateClock();
+    requestAnimationFrame(clockLoop);
+  }
+  requestAnimationFrame(clockLoop);
+  setInterval(updateClock, 50); // 백그라운드 끊김 방지 백업
+
+  // 로컬 스토리지 기록 관리 함수들
+  function getHistory() {
+    try {
+      return JSON.parse(localStorage.getItem('formlim_history')) || [];
+    } catch(e) {
+      return [];
+    }
+  }
+
+  function saveRecord(record) {
+    const history = getHistory();
+    history.unshift(record);
+    if (history.length > 20) history.pop();
+    localStorage.setItem('formlim_history', JSON.stringify(history));
+  }
+
+  function clearHistory() {
+    if (confirm('모든 연습 기록을 초기화하시겠습니까?')) {
+      localStorage.removeItem('formlim_history');
+      updateResultsUI(null, getHistory());
+    }
+  }
+
+  function updateResultsUI(currentRecord, history) {
+    const successRecords = history.filter(item => item.isSuccess);
+    if (successRecords.length > 0) {
+      successRecords.sort((a, b) => a.elapsed - b.elapsed);
+      const pb = successRecords[0];
+      pbContent.innerHTML = `⚡ 최고 반응 속도: <strong>+${pb.elapsed.toFixed(2)}초</strong> (예상 ${pb.rank}등 / ${pb.capacity}명)`;
     } else {
       pbContent.innerHTML = `아직 성공한 기록이 없습니다. 합격을 목표로 도전해보세요!`;
     }
 
-    // 2. 히스토리 리스트 렌더링
     if (history.length === 0) {
       historyList.innerHTML = `<div style="text-align:center; color:#888; padding:10px;">저장된 기록이 없습니다.</div>`;
     } else {
@@ -862,4 +930,129 @@
 
     if (targetTimestamp && clickTime < targetTimestamp) {
       const earlySec = ((targetTimestamp - clickTime) / 1000).toFixed(2);
-      alert(`아직 신청 가능한 시간이 아닙니다!
+      alert(`아직 신청 가능한 시간이 아닙니다! (오픈 시각보다 ${earlySec}초 빠릅니다)\n하단 시계를 보고 정각 00초 이후에 눌러주세요.`);
+      return;
+    }
+
+    const userName = document.getElementById('userName').value.trim();
+    const countryCode = document.getElementById('countryCode').value;
+    const userPhone = document.getElementById('userPhone').value.trim();
+    const userBirth = document.getElementById('userBirth').value.trim();
+    const selectedSchedule = document.querySelector('input[name="schedule"]:checked');
+
+    if (!userName) {
+      alert('신청자 이름을 입력해 주세요.');
+      return;
+    }
+    if (!userPhone) {
+      alert('전화번호를 입력해 주세요.');
+      return;
+    }
+    if (!userBirth) {
+      alert('생년월일 8자리를 입력해 주세요.');
+      return;
+    }
+    if (!selectedSchedule) {
+      alert('참여를 희망하는 이벤트명을 선택해 주세요.');
+      return;
+    }
+
+    const totalElapsed = (clickTime - targetTimestamp) / 1000;
+    const capacity = Math.max(10, parseInt(capacityInput.value, 10) || 150);
+    const targetShow = showSelect.value;
+
+    const isCorrectOption = selectedSchedule.value === targetShow;
+    const cutoffSec = 0.30; 
+    const isSuccess = (totalElapsed <= cutoffSec) && isCorrectOption;
+
+    let estimatedRank;
+    if (totalElapsed <= 0.02) {
+      estimatedRank = Math.floor(Math.random() * 5) + 1;
+    } else if (totalElapsed <= cutoffSec) {
+      const ratio = totalElapsed / cutoffSec;
+      estimatedRank = Math.min(capacity, Math.max(1, Math.floor(ratio * capacity)));
+    } else {
+      const overTime = totalElapsed - cutoffSec;
+      estimatedRank = Math.floor(capacity + 1 + overTime * 800);
+    }
+
+    const nowD = new Date();
+    const dateStr = `${String(nowD.getHours()).padStart(2,'0')}:${String(nowD.getMinutes()).padStart(2,'0')}:${String(nowD.getSeconds()).padStart(2,'0')}`;
+    
+    const currentRecord = {
+      elapsed: totalElapsed,
+      rank: estimatedRank,
+      capacity: capacity,
+      isSuccess: isSuccess,
+      date: dateStr
+    };
+
+    saveRecord(currentRecord);
+    const history = getHistory();
+    updateResultsUI(currentRecord, history);
+
+    headerTitle.textContent = '신청 상세';
+
+    if (isSuccess) {
+      statusIcon.className = 'status-icon success';
+      statusIcon.textContent = '✓';
+      completeTitle.textContent = '이벤트 신청이 완료되었습니다';
+    } else if (!isCorrectOption) {
+      statusIcon.className = 'status-icon fail';
+      statusIcon.textContent = '!';
+      completeTitle.textContent = '신청 완료 (선택지 오답)';
+    } else {
+      statusIcon.className = 'status-icon fail';
+      statusIcon.textContent = '✕';
+      completeTitle.textContent = '이벤트 신청이 완료되었습니다 (정원 초과)';
+    }
+
+    resultSummary.innerHTML = `
+      <div>• <strong>신청자:</strong> ${userName} (${userBirth})</div>
+      <div>• <strong>연락처:</strong> ${countryCode} ${userPhone}</div>
+      <div>• <strong>선택 이벤트:</strong> ${selectedSchedule.value} ${isCorrectOption ? '✅' : '❌(오답)'}</div>
+      <div>• <strong>모집 정원 / 예상 등수:</strong> ${capacity}명 중 <strong>약 ${estimatedRank}등</strong></div>
+      <div>• <strong>내 클릭 반응 속도:</strong> 정각 후 <strong>+${totalElapsed.toFixed(2)}초</strong></div>
+    `;
+
+    if (!isCorrectOption) {
+      feedbackBox.className = 'feedback-card fail';
+      feedbackBox.innerHTML = `
+        <span class="feedback-title">⚠️ 이벤트 선택 오류!</span>
+        목표 이벤트는 <strong>[${targetShow}]</strong>입니다. 정확한 선택지를 골라주세요!
+      `;
+    } else if (isSuccess) {
+      feedbackBox.className = 'feedback-card success';
+      feedbackBox.innerHTML = `
+        <span class="feedback-title">🎉 선착순 합격 성공!</span>
+        • 정각 오픈 후 클릭 기록: <strong>+${totalElapsed.toFixed(2)}초</strong> (예상 <strong>${estimatedRank}등</strong>)<br>
+        빛의 속도로 정확하게 접수되었습니다!
+      `;
+    } else {
+      const gap = (totalElapsed - cutoffSec).toFixed(2);
+      feedbackBox.className = 'feedback-card fail';
+      feedbackBox.innerHTML = `
+        <span class="feedback-title">🔥 경쟁자들에게 밀려 탈락! (${gap}초 늦음)</span>
+        정원 ${capacity}명 마감보다 늦어 약 <strong>${estimatedRank}등</strong>으로 밀렸습니다.<br><br>
+        💡 <strong>팁:</strong> 하단 실시간 시계가 <strong>00초 00밀리초</strong>가 되는 순간 망설임 없이 바로 클릭해 보세요!
+      `;
+    }
+
+    formStep.classList.add('hidden');
+    formFooter.classList.add('hidden');
+    completeStep.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+
+  retryBtn.addEventListener('click', () => {
+    headerTitle.textContent = '이벤트 신청';
+    completeStep.classList.add('hidden');
+    formStep.classList.remove('hidden');
+    formFooter.classList.remove('hidden');
+    setTargetSecondsFromNow(10);
+    window.scrollTo(0, 0);
+  });
+</script>
+
+</body>
+</html>
