@@ -49,7 +49,7 @@
     }
 
     .badge {
-      background-color: #00d2c4;
+      background-color: #ff4757;
       color: #fff;
       font-size: 11px;
       font-weight: 700;
@@ -98,15 +98,22 @@
       font-size: 24px;
     }
 
-    /* 깔끔한 목표 시각 안내 박스 */
+    /* 마감 컷 안내 문구 포함 박스 */
     .target-time-notice {
       margin-top: 6px;
       font-size: 12px;
       color: #00e5d4;
-      background: rgba(0, 229, 212, 0.08);
+      background: rgba(255, 71, 87, 0.1);
+      border: 1px solid rgba(255, 71, 87, 0.3);
       padding: 6px 10px;
       border-radius: 6px;
       font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .target-time-notice span.danger-highlight {
+      color: #ff6b81;
+      font-weight: 700;
     }
 
     .offset-controls {
@@ -183,7 +190,7 @@
       width: 64px;
       text-align: center;
       font-weight: 700;
-      color: #00e5d4;
+      color: #ff6b81;
     }
 
     .btn-quick {
@@ -446,27 +453,45 @@
       font-size: 22px;
       font-weight: 700;
       color: #111;
-      margin-bottom: 32px;
+      margin-bottom: 24px;
+    }
+
+    /* 최고 기록(PB) 카드 */
+    .pb-card {
+      background: linear-gradient(135deg, #161920, #252a34);
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: left;
+      font-size: 13px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .pb-title {
+      color: #00e5d4;
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 12px;
     }
 
     .result-card {
       background-color: #f8f9fa;
       border: 1px solid #eee;
       border-radius: 16px;
-      padding: 20px;
+      padding: 16px;
       text-align: left;
       font-size: 14px;
-      line-height: 1.8;
+      line-height: 1.7;
       margin-bottom: 14px;
     }
 
     .feedback-card {
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
       text-align: left;
       font-size: 14px;
       line-height: 1.6;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .feedback-card.success {
@@ -484,8 +509,55 @@
     .feedback-title {
       font-weight: 700;
       font-size: 15px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       display: block;
+    }
+
+    /* 최근 연습 기록 히스토리 목록 */
+    .history-box {
+      background-color: #f8f9fa;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .history-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: #444;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-list {
+      max-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .history-item {
+      background: #fff;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-item.success-item {
+      border-left: 3px solid #00d2c4;
+    }
+
+    .history-item.fail-item {
+      border-left: 3px solid #ff5a5f;
     }
 
     .btn-retry {
@@ -518,7 +590,7 @@
     </div>
     <div class="current-time" id="clock">00:00:00<span class="ms">.00</span></div>
     
-    <!-- 목표 오픈 시각 안내 (깔끔한 버전) -->
+    <!-- 매크로 경쟁 마감 컷 안내 문구 -->
     <div class="target-time-notice" id="targetNoticeDisplay">목표 오픈 시각 계산 중...</div>
 
     <div class="offset-controls">
@@ -624,8 +696,25 @@
       <div class="status-icon" id="statusIcon">✓</div>
       <div class="complete-title" id="completeTitle">이벤트 신청이 완료되었습니다</div>
 
+      <!-- 역대 최고 기록(PB) 카드 -->
+      <div class="pb-card" id="pbCard">
+        <div class="pb-title">🏆 개인 최고 기록 (Personal Best)</div>
+        <div id="pbContent">아직 기록이 없습니다. 첫 연습을 시작해보세요!</div>
+      </div>
+
       <div class="result-card" id="resultSummary"></div>
       <div class="feedback-card" id="feedbackBox"></div>
+
+      <!-- 최근 연습 기록 리스트 -->
+      <div class="history-box">
+        <div class="history-title">
+          <span>📊 최근 연습 기록 히스토리</span>
+          <span style="font-size: 11px; color:#888; cursor:pointer;" onclick="clearHistory()">기록 초기화</span>
+        </div>
+        <div class="history-list" id="historyList">
+          <div style="text-align:center; color:#888; padding:10px;">저장된 기록이 없습니다.</div>
+        </div>
+      </div>
 
       <button type="button" class="btn-retry" id="retryBtn">다시 연습하기 (10초 뒤 오픈)</button>
     </div>
@@ -654,8 +743,10 @@
   const completeStep = document.getElementById('completeStep');
   const statusIcon = document.getElementById('statusIcon');
   const completeTitle = document.getElementById('completeTitle');
+  const pbContent = document.getElementById('pbContent');
   const resultSummary = document.getElementById('resultSummary');
   const feedbackBox = document.getElementById('feedbackBox');
+  const historyList = document.getElementById('historyList');
   const retryBtn = document.getElementById('retryBtn');
 
   const DECOY_OPTIONS = [
@@ -728,7 +819,10 @@
     const mm = String(tDate.getMinutes()).padStart(2, '0');
     const ss = String(tDate.getSeconds()).padStart(2, '0');
     
-    targetNoticeDisplay.textContent = `목표 오픈 시각: ${hh}시 ${mm}분 ${ss}초 00밀리초`;
+    targetNoticeDisplay.innerHTML = `
+      목표 오픈 시각: ${hh}시 ${mm}분 ${ss}초 00밀리초<br>
+      <span class="danger-highlight">🔥 매크로 경쟁 마감 컷: 정각 후 단 +0.30초 이내만 세이프!</span>
+    `;
   }
 
   capacityInput.addEventListener('change', updateTargetNotice);
@@ -742,157 +836,30 @@
     const hh = String(target.getHours()).padStart(2, '0');
     const mm = String(target.getMinutes()).padStart(2, '0');
     const ss = String(target.getSeconds()).padStart(2, '0');
-    targetTimeInput.value = `${hh}:${mm}:${ss}`;
-    updateTargetNotice();
-    renderRadioOptions();
-  }
-
-  targetTimeInput.addEventListener('change', () => {
-    if (!targetTimeInput.value) return;
-    const [hh, mm, ss = 0] = targetTimeInput.value.split(':').map(Number);
-    const target = getServerNow();
-    target.setHours(hh, mm, ss, 0);
-    targetTimestamp = target.getTime();
-    updateTargetNotice();
-  });
-
-  set10SecBtn.addEventListener('click', () => {
-    setTargetSecondsFromNow(10);
-  });
-
-  renderRadioOptions();
-  syncServerTime();
-
-  function updateClock() {
-    const now = getServerNow();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    const ss = String(now.getSeconds()).padStart(2, '0');
-    const ms = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
-
-    const timeHtml = `${hh}:${mm}:${ss}<span class="ms">.${ms}</span>`;
-    clockEl.innerHTML = timeHtml;
-    if (footerClockEl) {
-      footerClockEl.innerHTML = timeHtml;
+    targetTimeInput.value = `${hh}:${mm}:${ss}`; updateTargetNotice(); renderRadioOptions(); }  targetTimeInput.addEventListener('change', () => { if (!targetTimeInput.value) return; const [hh, mm, ss = 0] = targetTimeInput.value.split(':').map(Number); const target = getServerNow(); target.setHours(hh, mm, ss, 0); targetTimestamp = target.getTime(); updateTargetNotice(); });  set10SecBtn.addEventListener('click', () => { setTargetSecondsFromNow(10); });  renderRadioOptions(); syncServerTime();  function updateClock() { const now = getServerNow(); const hh = String(now.getHours()).padStart(2, '0'); const mm = String(now.getMinutes()).padStart(2, '0'); const ss = String(now.getSeconds()).padStart(2, '0'); const ms = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');  const timeHtml = `${hh}:${mm}:${ss}<span class="ms">.${ms}</span>`; clockEl.innerHTML = timeHtml; if (footerClockEl) { footerClockEl.innerHTML = timeHtml; }  requestAnimationFrame(updateClock); } requestAnimationFrame(updateClock);  // 로컬 스토리지 기록 관리 함수들 function getHistory() { try { return JSON.parse(localStorage.getItem('formlim_history')) \vert{}\vert{} []; } catch(e) { return []; } }  function saveRecord(record) { const history = getHistory(); history.unshift(record); // 최신 기록이 위로 오도록 if (history.length > 20) history.pop(); // 최대 20개 유지 localStorage.setItem('formlim_history', JSON.stringify(history)); }  function clearHistory() { if (confirm('모든 연습 기록을 초기화하시겠습니까?')) { localStorage.removeItem('formlim_history'); updateResultsUI(null, getHistory()); } }  function updateResultsUI(currentRecord, history) { // 1. 최고 기록(PB) 계산 (합격한 기록 중 반응속도가 가장 빠른 것) const successRecords = history.filter(item => item.isSuccess); if (successRecords.length > 0) { successRecords.sort((a, b) => a.elapsed - b.elapsed); const pb = successRecords[0]; pbContent.innerHTML = `⚡ 최고 반응 속도: <strong>+${pb.elapsed.toFixed(2)}초</strong> (예상 ${pb.rank}등 / ${pb.capacity}명)`;
+    } else {
+      pbContent.innerHTML = `아직 성공한 기록이 없습니다. 합격을 목표로 도전해보세요!`;
     }
 
-    requestAnimationFrame(updateClock);
+    // 2. 히스토리 리스트 렌더링
+    if (history.length === 0) {
+      historyList.innerHTML = `<div style="text-align:center; color:#888; padding:10px;">저장된 기록이 없습니다.</div>`;
+    } else {
+      historyList.innerHTML = history.map(item => `
+        <div class="history-item ${item.isSuccess ? 'success-item' : 'fail-item'}">
+          <div>
+            <strong>+${item.elapsed.toFixed(2)}초</strong> (${item.rank}등)
+            <span style="font-size:10px; color:#666; margin-left:4px;">${item.isSuccess ? '✅ 성공' : '❌ 실패'}</span>
+          </div>
+          <div style="color:#888; font-size:10px;">${item.date}</div>
+        </div>
+      `).join('');
+    }
   }
-  requestAnimationFrame(updateClock);
 
   finalSubmitBtn.addEventListener('click', () => {
     const clickTime = getServerNow().getTime();
 
     if (targetTimestamp && clickTime < targetTimestamp) {
       const earlySec = ((targetTimestamp - clickTime) / 1000).toFixed(2);
-      alert(`아직 신청 가능한 시간이 아닙니다! (오픈 시각보다 ${earlySec}초 빠릅니다)\n하단 시계를 보고 정각 00초 이후에 눌러주세요.`);
-      return;
-    }
-
-    const userName = document.getElementById('userName').value.trim();
-    const countryCode = document.getElementById('countryCode').value;
-    const userPhone = document.getElementById('userPhone').value.trim();
-    const userBirth = document.getElementById('userBirth').value.trim();
-    const selectedSchedule = document.querySelector('input[name="schedule"]:checked');
-
-    if (!userName) {
-      alert('신청자 이름을 입력해 주세요.');
-      return;
-    }
-    if (!userPhone) {
-      alert('전화번호를 입력해 주세요.');
-      return;
-    }
-    if (!userBirth) {
-      alert('생년월일 8자리를 입력해 주세요.');
-      return;
-    }
-    if (!selectedSchedule) {
-      alert('참여를 희망하는 이벤트명을 선택해 주세요.');
-      return;
-    }
-
-    const totalElapsed = (clickTime - targetTimestamp) / 1000;
-    const capacity = Math.max(10, parseInt(capacityInput.value, 10) || 150);
-    const targetShow = showSelect.value;
-
-    const isCorrectOption = selectedSchedule.value === targetShow;
-    const cutoffSec = 0.30; 
-    const isSuccess = totalElapsed <= cutoffSec;
-
-    let estimatedRank;
-    if (totalElapsed <= 0.02) {
-      estimatedRank = Math.floor(Math.random() * 5) + 1;
-    } else if (isSuccess) {
-      const ratio = totalElapsed / cutoffSec;
-      estimatedRank = Math.min(capacity, Math.max(1, Math.floor(ratio * capacity)));
-    } else {
-      const overTime = totalElapsed - cutoffSec;
-      estimatedRank = Math.floor(capacity + 1 + overTime * 800);
-    }
-
-    headerTitle.textContent = '신청 상세';
-
-    if (isSuccess && isCorrectOption) {
-      statusIcon.className = 'status-icon success';
-      statusIcon.textContent = '✓';
-      completeTitle.textContent = '이벤트 신청이 완료되었습니다';
-    } else if (!isCorrectOption) {
-      statusIcon.className = 'status-icon fail';
-      statusIcon.textContent = '!';
-      completeTitle.textContent = '신청 완료 (선택지 오답)';
-    } else {
-      statusIcon.className = 'status-icon fail';
-      statusIcon.textContent = '✕';
-      completeTitle.textContent = '이벤트 신청이 완료되었습니다 (정원 초과)';
-    }
-
-    resultSummary.innerHTML = `
-      <div>• <strong>신청자:</strong> ${userName} (${userBirth})</div>
-      <div>• <strong>연락처:</strong> ${countryCode} ${userPhone}</div>
-      <div>• <strong>선택 이벤트:</strong> ${selectedSchedule.value} ${isCorrectOption ? '✅' : '❌(오답)'}</div>
-      <div>• <strong>모집 정원 / 예상 등수:</strong> ${capacity}명 중 <strong>약 ${estimatedRank}등</strong></div>
-      <div>• <strong>내 클릭 반응 속도:</strong> 정각 후 <strong>+${totalElapsed.toFixed(2)}초</strong></div>
-    `;
-
-    if (!isCorrectOption) {
-      feedbackBox.className = 'feedback-card fail';
-      feedbackBox.innerHTML = `
-        <span class="feedback-title">⚠️ 이벤트 선택 오류!</span>
-        목표 이벤트는 <strong>[${targetShow}]</strong>입니다. 정확한 선택지를 골라주세요!
-      `;
-    } else if (isSuccess) {
-      feedbackBox.className = 'feedback-card success';
-      feedbackBox.innerHTML = `
-        <span class="feedback-title">🎉 선착순 합격 성공!</span>
-        • 정각 오픈 후 클릭 기록: <strong>+${totalElapsed.toFixed(2)}초</strong> (예상 <strong>${estimatedRank}등</strong>)<br>
-        빛의 속도로 정확하게 접수되었습니다!
-      `;
-    } else {
-      const gap = (totalElapsed - cutoffSec).toFixed(2);
-      feedbackBox.className = 'feedback-card fail';
-      feedbackBox.innerHTML = `
-        <span class="feedback-title">🔥 경쟁자들에게 밀려 탈락! (${gap}초 늦음)</span>
-        정원 ${capacity}명 마감보다 늦어 약 <strong>${estimatedRank}등</strong>으로 밀렸습니다.<br><br>
-        💡 <strong>팁:</strong> 하단 실시간 시계가 <strong>00초 00밀리초</strong>가 되는 순간 망설임 없이 바로 클릭해 보세요!
-      `;
-    }
-
-    formStep.classList.add('hidden');
-    formFooter.classList.add('hidden');
-    completeStep.classList.remove('hidden');
-    window.scrollTo(0, 0);
-  });
-
-  retryBtn.addEventListener('click', () => {
-    headerTitle.textContent = '이벤트 신청';
-    completeStep.classList.add('hidden');
-    formStep.classList.remove('hidden');
-    formFooter.classList.remove('hidden');
-    setTargetSecondsFromNow(10);
-    window.scrollTo(0, 0);
-  });
-</script>
-
-</body>
-</html>
+      alert(`아직 신청 가능한 시간이 아닙니다!
