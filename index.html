@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>위버스 사녹 폼림 연습 사이트 (서버시간 동기화 & 방송 선택)</title>
+  <title>위버스 사녹 폼림 연습 사이트 (매크로 대비 극악 실력 모드)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -49,7 +49,7 @@
     }
 
     .badge {
-      background-color: #00d2c4;
+      background-color: #ff4757;
       color: #fff;
       font-size: 11px;
       font-weight: 700;
@@ -98,15 +98,22 @@
       font-size: 24px;
     }
 
-    /* 목표 시각 명시 박스 */
+    /* 목표 시각 및 지옥 마감 컷 명시 영역 */
     .target-time-notice {
       margin-top: 6px;
       font-size: 12px;
       color: #00e5d4;
-      background: rgba(0, 229, 212, 0.08);
-      padding: 5px 10px;
+      background: rgba(255, 71, 87, 0.1);
+      border: 1px solid rgba(255, 71, 87, 0.3);
+      padding: 6px 10px;
       border-radius: 6px;
       font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .target-time-notice span.danger-highlight {
+      color: #ff6b81;
+      font-weight: 700;
     }
 
     .offset-controls {
@@ -160,7 +167,7 @@
     .control-inputs {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .control-panel select,
@@ -180,10 +187,10 @@
     }
 
     .control-panel input[type="number"] {
-      width: 72px;
+      width: 64px;
       text-align: center;
       font-weight: 700;
-      color: #00e5d4;
+      color: #ff6b81;
     }
 
     .btn-quick {
@@ -191,14 +198,31 @@
       color: #fff;
       font-weight: 600;
       border: none;
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 6px;
       font-size: 12px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-quick:hover {
       background-color: #009e94;
+    }
+
+    .btn-hell {
+      background-color: #ff4757;
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-hell:hover {
+      background-color: #e84118;
     }
 
     /* 본문 카드형 폼 영역 */
@@ -352,7 +376,7 @@
       padding-top: 12px;
     }
 
-    /* 하단 버튼 영역 (버튼 바로 위에 실시간 시계 추가) */
+    /* 하단 버튼 영역 (버튼 바로 위에 실시간 시계 배치) */
     .bottom-area {
       padding: 12px 16px 28px;
       background-color: #f8f9fa;
@@ -506,7 +530,7 @@
   <!-- 상단 헤더 -->
   <header>
     <h1 id="headerTitle">이벤트 신청</h1>
-    <span class="badge">위버스 실전 연습</span>
+    <span class="badge">극악 실력 모드</span>
   </header>
 
   <!-- 실시간 표준 서버 시계 및 설정 영역 -->
@@ -517,8 +541,8 @@
     </div>
     <div class="current-time" id="clock">00:00:00<span class="ms">.00</span></div>
     
-    <!-- 목표 오픈 시각 명시 영역 -->
-    <div class="target-time-notice" id="targetNoticeDisplay">목표 오픈 시각: 계산 중...</div>
+    <!-- 목표 오픈 시각 & 매크로 지옥 마감 컷 명시 영역 -->
+    <div class="target-time-notice" id="targetNoticeDisplay">목표 오픈 시각 계산 중...</div>
 
     <div class="offset-controls">
       <span>오차 보정(<span id="offsetDisplay">0.0</span>초):</span>
@@ -549,16 +573,19 @@
       </div>
 
       <div class="control-row">
-        <label for="capacityInput">모집 정원</label>
+        <label>정원 / 마감컷</label>
         <div class="control-inputs">
-          <input type="number" id="capacityInput" value="350" min="10" max="5000" step="10">
-          <span style="color:#ccc; font-size:12px;">명</span>
+          <input type="number" id="capacityInput" value="150" min="10" max="1000" step="10">
+          <span style="color:#aaa; font-size:11px;">명 /</span>
+          <input type="number" id="cutoffInput" value="0.20" min="0.05" max="3.00" step="0.05">
+          <span style="color:#ccc; font-size:11px;">초</span>
+          <button type="button" class="btn-hell" id="hellModeBtn">지옥 0.18초</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- [1단계] 개인정보 입력 + 객관식 선택지 통합 폼 화면 -->
+  <!-- [1단계] 개인정보 입력 + 기존 간결한 객관식 선택지 폼 화면 -->
   <div id="formStep" class="content">
     <!-- 신청자 이름 -->
     <div class="form-card">
@@ -588,13 +615,11 @@
       <div class="card-helper">연, 월, 일 순으로 입력해 주세요.</div>
     </div>
 
-    <!-- 참여를 희망하는 이벤트명 객관식 선택지 -->
+    <!-- 기존 깔끔한 이벤트명 선택지 (목표 방송 + 데코이 2개) -->
     <div class="form-card">
       <label class="card-label">참여를 희망하는 이벤트명 선택 <span class="req">(필수)</span></label>
       <div class="card-subtext">하나만 선택할 수 있습니다. (목표: <strong id="targetHintText" style="color:#00a89d;">261127 KBS 뮤직뱅크</strong>)</div>
-      <div class="radio-list" id="radioList">
-        <!-- JS에서 선택지가 생성됩니다 -->
-      </div>
+      <div class="radio-list" id="radioList"></div>
     </div>
 
     <!-- 약관 안내 문구 -->
@@ -611,7 +636,7 @@
     </div>
   </div>
 
-  <!-- 하단 버튼 영역 (신청하기 버튼 바로 위에 실시간 시계 배치) -->
+  <!-- 하단 버튼 영역 -->
   <div id="formFooter" class="bottom-area">
     <div class="footer-clock-box">
       <div class="footer-time" id="footerClock">00:00:00<span class="ms">.00</span></div>
@@ -647,6 +672,8 @@
   const targetTimeInput = document.getElementById('targetTimeInput');
   const set10SecBtn = document.getElementById('set10SecBtn');
   const capacityInput = document.getElementById('capacityInput');
+  const cutoffInput = document.getElementById('cutoffInput');
+  const hellModeBtn = document.getElementById('hellModeBtn');
   
   const formStep = document.getElementById('formStep');
   const formFooter = document.getElementById('formFooter');
@@ -707,6 +734,7 @@
     offsetDisplay.textContent = (serverOffsetMs / 1000).toFixed(1);
   }
 
+  // 기존 간결한 선택지 유지 (데코이 2개 + 정답)
   function renderRadioOptions() {
     const selectedShow = showSelect.value;
     targetHintText.textContent = selectedShow;
@@ -728,8 +756,24 @@
     const hh = String(tDate.getHours()).padStart(2, '0');
     const mm = String(tDate.getMinutes()).padStart(2, '0');
     const ss = String(tDate.getSeconds()).padStart(2, '0');
-    targetNoticeDisplay.textContent = `목표 오픈 시각: ${hh}시 ${mm}분 ${ss}초 00밀리초`;
+    
+    const cap = Math.max(10, parseInt(capacityInput.value, 10) || 150);
+    const cut = Number(cutoffInput.value || 0.20).toFixed(2);
+
+    targetNoticeDisplay.innerHTML = `
+      목표 오픈 시각: <strong>${hh}시 ${mm}분 ${ss}초 00밀리초</strong><br>
+      <span class="danger-highlight">🔥 매크로 경쟁 마감 컷: 정각 후 단 +${cut}초 이내만 세이프!</span>
+    `;
   }
+
+  capacityInput.addEventListener('change', updateTargetNotice);
+  cutoffInput.addEventListener('change', updateTargetNotice);
+
+  hellModeBtn.addEventListener('click', () => {
+    capacityInput.value = 150;
+    cutoffInput.value = 0.18;
+    updateTargetNotice();
+  });
 
   function setTargetSecondsFromNow(seconds) {
     const now = getServerNow();
@@ -742,6 +786,7 @@
     const ss = String(target.getSeconds()).padStart(2, '0');
     targetTimeInput.value = `${hh}:${mm}:${ss}`;
     updateTargetNotice();
+    renderRadioOptions();
   }
 
   targetTimeInput.addEventListener('change', () => {
@@ -780,9 +825,10 @@
   finalSubmitBtn.addEventListener('click', () => {
     const clickTime = getServerNow().getTime();
 
+    // 정각 전 클릭은 실제 사녹처럼 광탈 처리
     if (targetTimestamp && clickTime < targetTimestamp) {
       const earlySec = ((targetTimestamp - clickTime) / 1000).toFixed(2);
-      alert(`아직 신청 가능한 시간이 아닙니다! (오픈 시각보다 ${earlySec}초 빠릅니다)\n하단 시계를 보고 정각에 맞춰 다시 눌러주세요.`);
+      alert(`아직 오픈 시간이 아닙니다! (정각보다 ${earlySec}초 빠름)\n하단 시계를 보고 정각 00초에 맞춰 눌러주세요.`);
       return;
     }
 
@@ -810,24 +856,26 @@
     }
 
     const totalElapsed = (clickTime - targetTimestamp) / 1000;
-
-    const capacity = Math.max(10, parseInt(capacityInput.value, 10) || 350);
+    const capacity = Math.max(10, parseInt(capacityInput.value, 10) || 150);
+    const cutoffSec = Math.max(0.05, parseFloat(cutoffInput.value) || 0.20);
     const targetShow = showSelect.value;
 
-    const minHumanTime = 0.25;
-    const cutoffTime = Number((minHumanTime + (capacity / 100) * 0.65).toFixed(2));
-
-    let estimatedRank;
-    if (totalElapsed <= minHumanTime) {
-      estimatedRank = Math.max(1, Math.floor((totalElapsed / minHumanTime) * 15));
-    } else {
-      estimatedRank = Math.floor(((totalElapsed - minHumanTime) / (cutoffTime - minHumanTime)) * capacity);
-    }
-    if (estimatedRank < 1) estimatedRank = 1;
-
-    const isSuccess = totalElapsed <= cutoffTime;
-    const diffSec = Math.abs(totalElapsed - cutoffTime).toFixed(2);
     const isCorrectOption = selectedSchedule.value === targetShow;
+    const isSuccess = totalElapsed <= cutoffSec;
+
+    // 순수 실력 및 선착순 등수 계산 모델 (빠를수록 무조건 상위권)
+    let estimatedRank;
+    if (totalElapsed <= 0.02) {
+      estimatedRank = Math.floor(Math.random() * 5) + 1; // 0.02초 이내의 미친 반응속도 (최상위권)
+    } else if (isSuccess) {
+      // 0부터 cutoffSec 사이를 비례하여 등수 배분
+      const ratio = totalElapsed / cutoffSec;
+      estimatedRank = Math.min(capacity, Math.max(1, Math.floor(ratio * capacity)));
+    } else {
+      // 컷을 넘기는 순간 매크로와 선두권에 밀려 바로 정원 외로 밀려남
+      const overTime = totalElapsed - cutoffSec;
+      estimatedRank = Math.floor(capacity + 1 + overTime * 1200); 
+    }
 
     headerTitle.textContent = '신청 상세';
 
@@ -842,36 +890,38 @@
     } else {
       statusIcon.className = 'status-icon fail';
       statusIcon.textContent = '✕';
-      completeTitle.textContent = '이벤트 신청이 완료되었습니다 (정원 초과)';
+      completeTitle.textContent = '이벤트 신청이 완료되었습니다 (매크로/정원 마감)';
     }
 
     resultSummary.innerHTML = `
       <div>• <strong>신청자:</strong> ${userName} (${userBirth})</div>
       <div>• <strong>연락처:</strong> ${countryCode} ${userPhone}</div>
       <div>• <strong>선택 이벤트:</strong> ${selectedSchedule.value} ${isCorrectOption ? '✅' : '❌(오답)'}</div>
-      <div>• <strong>설정 정원 / 예상 등수:</strong> ${capacity}명 중 <strong>약 ${estimatedRank}등</strong></div>
-      <div>• <strong>클릭 반응 속도:</strong> 정각 후 <strong>${totalElapsed.toFixed(2)}초</strong> (정원 마감 컷: ${cutoffTime}초)</div>
+      <div>• <strong>모집 정원 / 예상 등수:</strong> ${capacity}명 중 <strong>약 ${estimatedRank}등</strong></div>
+      <div>• <strong>내 클릭 반응 속도:</strong> 정각 후 <strong>+${totalElapsed.toFixed(2)}초</strong> (마감 컷: +${cutoffSec.toFixed(2)}초)</div>
     `;
 
     if (!isCorrectOption) {
       feedbackBox.className = 'feedback-card fail';
       feedbackBox.innerHTML = `
-        <span class="feedback-title">⚠️ 이벤트 선택 오류 피드백</span>
-        목표 이벤트는 <strong>[${targetShow}]</strong>입니다. 정각 전에 미리 이름, 전화번호, 생년월일 및 이벤트 선택까지 모두 완료해 두세요!
+        <span class="feedback-title">⚠️ 이벤트 선택 오류!</span>
+        목표 이벤트는 <strong>[${targetShow}]</strong>입니다. 정확한 선택지를 골라주세요!
       `;
     } else if (isSuccess) {
+      const margin = (cutoffSec - totalElapsed).toFixed(2);
       feedbackBox.className = 'feedback-card success';
       feedbackBox.innerHTML = `
-        <span class="feedback-title">🎉 합격 안정권! (커트라인보다 ${diffSec}초 빠름)</span>
-        • 정각 오픈 후 제출 반응 속도: <strong>${totalElapsed.toFixed(2)}초</strong><br>
-        미리 모든 항목을 입력·선택해 두고 정각에 정확히 누르셨습니다!
+        <span class="feedback-title">🎉 매크로를 뚫고 상위권 합격! (컷보다 ${margin}초 빠름)</span>
+        • 정각 오픈 후 클릭 기록: <strong>+${totalElapsed.toFixed(2)}초</strong> (예상 <strong>${estimatedRank}등</strong>)<br>
+        빛의 속도로 먼저 꽂아 넣어 매크로와 경쟁자들을 완벽하게 제쳤습니다!
       `;
     } else {
-      feedbackBox.className = 'feedback-card fail';
+      const gap = (totalElapsed - cutoffSec).toFixed(2);
+      feedbackBox.className, 'feedback-card fail';
       feedbackBox.innerHTML = `
-        <span class="feedback-title">⏱️ 정원 안에 들려면 최소 ${diffSec}초 더 빨라야 합니다!</span>
-        ${capacity}명 정원 마감 컷(<strong>${cutoffTime}초</strong>)보다 <strong>${diffSec}초</strong> 늦었습니다.<br><br>
-        💡 <strong>팁:</strong> 하단에 표시되는 실시간 시계를 보며 정확히 00초 00밀리초에 맞춰 <strong>[신청하기]</strong>를 눌러보세요!
+        <span class="feedback-title">🔥 매크로와 선두권에 밀려 정원 초과 탈락! (${gap}초 늦음)</span>
+        정원 ${capacity}명 마감 컷(<strong>+${cutoffSec.toFixed(2)}초</strong>)보다 <strong>${gap}초</strong> 늦어 약 <strong>${estimatedRank}등</strong>으로 밀렸습니다.<br><br>
+        💡 <strong>팁:</strong> 0.1초의 방심도 허용되지 않습니다. 하단 시계가 <strong>00초 00밀리초</strong>가 되는 순간 손가락을 최대로 튕겨보세요!
       `;
     }
 
