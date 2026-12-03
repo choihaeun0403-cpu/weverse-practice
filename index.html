@@ -28,6 +28,7 @@
       box-shadow: 0 0 20px rgba(0, 0, 0, 0.06);
       display: flex;
       flex-direction: column;
+      position: relative;
     }
 
     header {
@@ -48,6 +49,12 @@
       color: #111;
     }
 
+    .header-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
     .badge {
       background-color: #ff4757;
       color: #fff;
@@ -55,6 +62,20 @@
       font-weight: 700;
       padding: 4px 9px;
       border-radius: 12px;
+    }
+
+    .btn-record-open {
+      background-color: #252a34;
+      color: #00e5d4;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-record-open:hover {
+      background-color: #161920;
     }
 
     /* 실시간 표준 서버 시계 및 설정 영역 */
@@ -456,24 +477,6 @@
       margin-bottom: 24px;
     }
 
-    /* 최고 기록(PB) 카드 */
-    .pb-card {
-      background: linear-gradient(135deg, #161920, #252a34);
-      color: #fff;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-      text-align: left;
-      font-size: 13px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-    }
-    .pb-title {
-      color: #00e5d4;
-      font-weight: 700;
-      margin-bottom: 4px;
-      font-size: 12px;
-    }
-
     .result-card {
       background-color: #f8f9fa;
       border: 1px solid #eee;
@@ -513,53 +516,6 @@
       display: block;
     }
 
-    /* 최근 연습 기록 히스토리 목록 */
-    .history-box {
-      background-color: #f8f9fa;
-      border: 1px solid #eee;
-      border-radius: 12px;
-      padding: 14px;
-      text-align: left;
-      margin-bottom: 20px;
-    }
-
-    .history-title {
-      font-weight: 700;
-      font-size: 13px;
-      color: #444;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .history-list {
-      max-height: 140px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
-    }
-
-    .history-item {
-      background: #fff;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid #e5e7eb;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .history-item.success-item {
-      border-left: 3px solid #00d2c4;
-    }
-
-    .history-item.fail-item {
-      border-left: 3px solid #ff5a5f;
-    }
-
     .btn-retry {
       background-color: #222;
       color: #fff;
@@ -571,6 +527,103 @@
       cursor: pointer;
       width: 100%;
     }
+
+    /* 기록 모달 팝업 창 스타일 */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    .modal-content {
+      background: #fff;
+      width: 90%;
+      max-width: 400px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .btn-close-modal {
+      background: none;
+      border: none;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #666;
+    }
+    .pb-card {
+      background: linear-gradient(135deg, #161920, #252a34);
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: left;
+      font-size: 13px;
+    }
+    .pb-title {
+      color: #00e5d4;
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+    .history-box {
+      background-color: #f8f9fa;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      flex: 1;
+      overflow-y: auto;
+      max-height: 250px;
+    }
+    .history-title {
+      font-weight: 700;
+      font-size: 12px;
+      color: #444;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .history-item {
+      background: #fff;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-item.success-item {
+      border-left: 3px solid #00d2c4;
+    }
+    .history-item.fail-item {
+      border-left: 3px solid #ff5a5f;
+    }
   </style>
 </head>
 <body>
@@ -579,7 +632,10 @@
   <!-- 상단 헤더 -->
   <header>
     <h1 id="headerTitle">이벤트 신청</h1>
-    <span class="badge">실전 선착순</span>
+    <div class="header-btns">
+      <button type="button" class="btn-record-open" onclick="openRecordModal()">기록 보기</button>
+      <span class="badge">실전 선착순</span>
+    </div>
   </header>
 
   <!-- 실시간 표준 서버 시계 및 설정 영역 -->
@@ -626,7 +682,7 @@
     </div>
   </div>
 
-  <!-- [1단계] 개인정보 입력 + 동적 날짜 선택지 폼 화면 -->
+  <!-- [1단계] 개인정보 입력 + 선택지 폼 화면 -->
   <div id="formStep" class="content">
     <!-- 신청자 이름 -->
     <div class="form-card">
@@ -656,7 +712,7 @@
       <div class="card-helper">연, 월, 일 순으로 입력해 주세요.</div>
     </div>
 
-    <!-- 동적 이벤트명 선택지 -->
+    <!-- 동적 이벤트명 선택지 (1번: I Want You, 2번: 해당 음방 이벤트명, 3번: ENGENE) -->
     <div class="form-card">
       <label class="card-label">참여를 희망하는 이벤트명 선택 <span class="req">(필수)</span></label>
       <div class="card-subtext">하나만 선택할 수 있습니다. (목표: <strong id="targetHintText" style="color:#00a89d;">계산 중...</strong>)</div>
@@ -691,27 +747,35 @@
       <div class="status-icon" id="statusIcon">✓</div>
       <div class="complete-title" id="completeTitle">이벤트 신청이 완료되었습니다</div>
 
-      <!-- 역대 최고 기록(PB) 카드 -->
-      <div class="pb-card" id="pbCard">
-        <div class="pb-title">🏆 개인 최고 기록 (Personal Best)</div>
-        <div id="pbContent">아직 기록이 없습니다. 첫 연습을 시작해보세요!</div>
-      </div>
-
       <div class="result-card" id="resultSummary"></div>
       <div class="feedback-card" id="feedbackBox"></div>
 
-      <!-- 최근 연습 기록 리스트 -->
+      <button type="button" class="btn-retry" id="retryBtn">다시 연습하기 (10초 뒤 오픈)</button>
+    </div>
+  </div>
+
+  <!-- 기록 보기 모달 창 (숨김 상태) -->
+  <div id="recordModal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📊 내 연습 기록</h3>
+        <button type="button" class="btn-close-modal" onclick="closeRecordModal()">✕</button>
+      </div>
+
+      <div class="pb-card" id="modalPbCard">
+        <div class="pb-title">🏆 개인 최고 기록 (PB)</div>
+        <div id="modalPbContent">아직 기록이 없습니다.</div>
+      </div>
+
       <div class="history-box">
         <div class="history-title">
-          <span>📊 최근 연습 기록 히스토리</span>
-          <span style="font-size: 11px; color:#888; cursor:pointer;" onclick="clearHistory()">기록 초기화</span>
+          <span>최근 히스토리 (최대 20개)</span>
+          <span style="font-size: 11px; color:#ff5a5f; cursor:pointer;" onclick="clearHistory()">초기화</span>
         </div>
-        <div class="history-list" id="historyList">
+        <div class="history-list" id="modalHistoryList">
           <div style="text-align:center; color:#888; padding:10px;">저장된 기록이 없습니다.</div>
         </div>
       </div>
-
-      <button type="button" class="btn-retry" id="retryBtn">다시 연습하기 (10초 뒤 오픈)</button>
     </div>
   </div>
 </div>
@@ -738,11 +802,13 @@
   const completeStep = document.getElementById('completeStep');
   const statusIcon = document.getElementById('statusIcon');
   const completeTitle = document.getElementById('completeTitle');
-  const pbContent = document.getElementById('pbContent');
   const resultSummary = document.getElementById('resultSummary');
   const feedbackBox = document.getElementById('feedbackBox');
-  const historyList = document.getElementById('historyList');
   const retryBtn = document.getElementById('retryBtn');
+
+  const recordModal = document.getElementById('recordModal');
+  const modalPbContent = document.getElementById('modalPbContent');
+  const modalHistoryList = document.getElementById('modalHistoryList');
 
   let serverOffsetMs = 0;
   let targetTimestamp = null;
@@ -751,15 +817,15 @@
     return new Date(Date.now() + serverOffsetMs);
   }
 
-  // 요일별 최신 날짜 계산 함수 (목: 4, 금: 5, 토: 6, 일: 0)
+  // 요일별 최신 날짜 계산 (목: 4, 금: 5, 토: 6, 일: 0)
   function getUpcomingShowDates() {
     const now = getServerNow();
-    const todayDay = now.getDay(); // 0: 일, 1: 월, 2: 화, 3: 수, 4: 목, 5: 금, 6: 토
+    const todayDay = now.getDay();
 
     function getNextDayOfWeek(targetDay) {
       let d = new Date(now);
       let diff = (targetDay - todayDay + 7) % 7;
-      if (diff === 0) diff = 7; // 오늘이면 다음 주 요일로
+      if (diff === 0) diff = 7;
       d.setDate(d.getDate() + diff);
       const yy = String(d.getFullYear()).slice(2);
       const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -767,10 +833,10 @@
       return `${yy}${mm}${dd}`;
     }
 
-    const mkaDate = getNextDayOfWeek(4); // 목요일 (엠카)
-    const musicBankDate = getNextDayOfWeek(5); // 금요일 (뮤직뱅크)
-    const musicCoreDate = getNextDayOfWeek(6); // 토요일 (음악중심)
-    const inkigayoDate = getNextDayOfWeek(0); // 일요일 (인기가요)
+    const mkaDate = getNextDayOfWeek(4);         // 목요일
+    const musicBankDate = getNextDayOfWeek(5);   // 금요일
+    const musicCoreDate = getNextDayOfWeek(6);   // 토요일
+    const inkigayoDate = getNextDayOfWeek(0);    // 일요일
 
     return [
       { name: `${mkaDate} Mnet 엠카운트다운`, label: `${mkaDate} Mnet 엠카운트다운` },
@@ -834,17 +900,16 @@
     offsetDisplay.textContent = (serverOffsetMs / 1000).toFixed(1);
   }
 
-  // 데코이 방송 2개를 현재 주간 날짜에 맞춰 생성하고 정답과 섞기
+  // 선택지 규칙: 첫 번째 "I Want You", 두 번째 "해당 음방 이벤트명", 세 번째 "ENGENE"
   function renderRadioOptions() {
     const selectedShow = showSelect.value;
     targetHintText.textContent = selectedShow;
 
-    // 현재 선택된 방송을 제외한 나머지 방송들 중에서 데코이 2개 추출
-    const otherShows = SHOW_OPTIONS.map(s => s.name).filter(n => n !== selectedShow);
-    // 무작위로 2개 골라서 데코이로 활용
-    const decoys = otherShows.sort(() => 0.5 - Math.random()).slice(0, 2);
-
-    const options = [decoys[0], selectedShow, decoys[1]].sort(() => 0.5 - Math.random());
+    const options = [
+      "I Want You",
+      selectedShow,
+      "ENGENE"
+    ];
     
     radioList.innerHTML = options.map(opt => `
       <label class="radio-item">
@@ -898,11 +963,10 @@
     setTargetSecondsFromNow(10);
   });
 
-  // 초기 실행
   initShowSelect();
   syncServerTime();
 
-  // 안정적인 시계 렌더링 루프
+  // 시계 렌더링 루프 (백그라운드 끊김 방지 백업 포함)
   function updateClock() {
     const now = getServerNow();
     const hh = String(now.getHours()).padStart(2, '0');
@@ -922,7 +986,7 @@
   requestAnimationFrame(clockLoop);
   setInterval(updateClock, 50);
 
-  // 로컬 스토리지 기록 관리 함수들
+  // 로컬 스토리지 기록 관리
   function getHistory() {
     try {
       return JSON.parse(localStorage.getItem('formlim_history')) || [];
@@ -941,24 +1005,26 @@
   function clearHistory() {
     if (confirm('모든 연습 기록을 초기화하시겠습니까?')) {
       localStorage.removeItem('formlim_history');
-      updateResultsUI(null, getHistory());
+      refreshModalUI();
     }
   }
 
-  function updateResultsUI(currentRecord, history) {
+  function refreshModalUI() {
+    const history = getHistory();
     const successRecords = history.filter(item => item.isSuccess);
+    
     if (successRecords.length > 0) {
       successRecords.sort((a, b) => a.elapsed - b.elapsed);
       const pb = successRecords[0];
-      pbContent.innerHTML = `⚡ 최고 반응 속도: <strong>+${pb.elapsed.toFixed(2)}초</strong> (예상 ${pb.rank}등 / ${pb.capacity}명)`;
+      modalPbContent.innerHTML = `⚡ 최고 반응 속도: <strong>+${pb.elapsed.toFixed(2)}초</strong> (예상 ${pb.rank}등 / ${pb.capacity}명)`;
     } else {
-      pbContent.innerHTML = `아직 성공한 기록이 없습니다. 합격을 목표로 도전해보세요!`;
+      modalPbContent.innerHTML = `아직 성공한 기록이 없습니다. 합격을 목표로 도전해보세요!`;
     }
 
     if (history.length === 0) {
-      historyList.innerHTML = `<div style="text-align:center; color:#888; padding:10px;">저장된 기록이 없습니다.</div>`;
+      modalHistoryList.innerHTML = `<div style="text-align:center; color:#888; padding:10px;">저장된 기록이 없습니다.</div>`;
     } else {
-      historyList.innerHTML = history.map(item => `
+      modalHistoryList.innerHTML = history.map(item => `
         <div class="history-item ${item.isSuccess ? 'success-item' : 'fail-item'}">
           <div>
             <strong>+${item.elapsed.toFixed(2)}초</strong> (${item.rank}등)
@@ -968,6 +1034,15 @@
         </div>
       `).join('');
     }
+  }
+
+  function openRecordModal() {
+    refreshModalUI();
+    recordModal.classList.remove('hidden');
+  }
+
+  function closeRecordModal() {
+    recordModal.classList.add('hidden');
   }
 
   finalSubmitBtn.addEventListener('click', () => {
@@ -1033,8 +1108,6 @@
     };
 
     saveRecord(currentRecord);
-    const history = getHistory();
-    updateResultsUI(currentRecord, history);
 
     headerTitle.textContent = '신청 상세';
 
