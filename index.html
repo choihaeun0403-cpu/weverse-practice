@@ -590,7 +590,7 @@
     </div>
     <div class="current-time" id="clock">00:00:00<span class="ms">.00</span></div>
     
-    <!-- 매크로 경쟁 마감 컷 안내 문구 -->
+    <!-- 마감 컷 안내 문구 -->
     <div class="target-time-notice" id="targetNoticeDisplay">목표 오픈 시각 계산 중...</div>
 
     <div class="offset-controls">
@@ -604,12 +604,7 @@
       <div class="control-row">
         <label for="showSelect">목표 방송</label>
         <div class="control-inputs">
-          <select id="showSelect">
-            <option value="261126 Mnet 엠카운트다운">Mnet 엠카운트다운</option>
-            <option value="261127 KBS 뮤직뱅크" selected>KBS 뮤직뱅크</option>
-            <option value="261128 MBC 쇼! 음악중심">MBC 쇼! 음악중심</option>
-            <option value="261129 SBS 인기가요">SBS 인기가요</option>
-          </select>
+          <select id="showSelect"></select>
         </div>
       </div>
 
@@ -631,7 +626,7 @@
     </div>
   </div>
 
-  <!-- [1단계] 개인정보 입력 + 기존 간결한 객관식 선택지 폼 화면 -->
+  <!-- [1단계] 개인정보 입력 + 동적 날짜 선택지 폼 화면 -->
   <div id="formStep" class="content">
     <!-- 신청자 이름 -->
     <div class="form-card">
@@ -661,10 +656,10 @@
       <div class="card-helper">연, 월, 일 순으로 입력해 주세요.</div>
     </div>
 
-    <!-- 기존 깔끔한 이벤트명 선택지 (목표 방송 + 데코이 2개) -->
+    <!-- 동적 이벤트명 선택지 -->
     <div class="form-card">
       <label class="card-label">참여를 희망하는 이벤트명 선택 <span class="req">(필수)</span></label>
-      <div class="card-subtext">하나만 선택할 수 있습니다. (목표: <strong id="targetHintText" style="color:#00a89d;">261127 KBS 뮤직뱅크</strong>)</div>
+      <div class="card-subtext">하나만 선택할 수 있습니다. (목표: <strong id="targetHintText" style="color:#00a89d;">계산 중...</strong>)</div>
       <div class="radio-list" id="radioList"></div>
     </div>
 
@@ -749,16 +744,56 @@
   const historyList = document.getElementById('historyList');
   const retryBtn = document.getElementById('retryBtn');
 
-  const DECOY_OPTIONS = [
-    "I Want You",
-    "ENGENE"
-  ];
-
   let serverOffsetMs = 0;
   let targetTimestamp = null;
 
   function getServerNow() {
     return new Date(Date.now() + serverOffsetMs);
+  }
+
+  // 요일별 최신 날짜 계산 함수 (목: 4, 금: 5, 토: 6, 일: 0)
+  function getUpcomingShowDates() {
+    const now = getServerNow();
+    const todayDay = now.getDay(); // 0: 일, 1: 월, 2: 화, 3: 수, 4: 목, 5: 금, 6: 토
+
+    function getNextDayOfWeek(targetDay) {
+      let d = new Date(now);
+      let diff = (targetDay - todayDay + 7) % 7;
+      if (diff === 0) diff = 7; // 오늘이면 다음 주 요일로
+      d.setDate(d.getDate() + diff);
+      const yy = String(d.getFullYear()).slice(2);
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yy}${mm}${dd}`;
+    }
+
+    const mkaDate = getNextDayOfWeek(4); // 목요일 (엠카)
+    const musicBankDate = getNextDayOfWeek(5); // 금요일 (뮤직뱅크)
+    const musicCoreDate = getNextDayOfWeek(6); // 토요일 (음악중심)
+    const inkigayoDate = getNextDayOfWeek(0); // 일요일 (인기가요)
+
+    return [
+      { name: `${mkaDate} Mnet 엠카운트다운`, label: `${mkaDate} Mnet 엠카운트다운` },
+      { name: `${musicBankDate} KBS 뮤직뱅크`, label: `${musicBankDate} KBS 뮤직뱅크` },
+      { name: `${musicCoreDate} MBC 쇼! 음악중심`, label: `${musicCoreDate} MBC 쇼! 음악중심` },
+      { name: `${inkigayoDate} SBS 인기가요`, label: `${inkigayoDate} SBS 인기가요` }
+    ];
+  }
+
+  let SHOW_OPTIONS = [];
+
+  function initShowSelect() {
+    SHOW_OPTIONS = getUpcomingShowDates();
+    const currentSelected = showSelect.value;
+    
+    showSelect.innerHTML = SHOW_OPTIONS.map((opt, idx) => `
+      <option value="${opt.name}" ${idx === 1 ? 'selected' : ''}>${opt.label}</option>
+    `).join('');
+
+    if (currentSelected) {
+      showSelect.value = currentSelected;
+    }
+    renderRadioOptions();
   }
 
   async function syncServerTime() {
@@ -779,11 +814,13 @@
 
       syncText.textContent = `표준 서버시 동기화 완료 (오차 ${serverOffsetMs}ms)`;
       updateOffsetDisplay();
+      initShowSelect();
       setTargetSecondsFromNow(10);
     } catch (e) {
       serverOffsetMs = 0;
       syncText.textContent = "기기 표준시 모드 (정상 작동 중)";
       updateOffsetDisplay();
+      initShowSelect();
       setTargetSecondsFromNow(10);
     }
   }
@@ -797,11 +834,18 @@
     offsetDisplay.textContent = (serverOffsetMs / 1000).toFixed(1);
   }
 
+  // 데코이 방송 2개를 현재 주간 날짜에 맞춰 생성하고 정답과 섞기
   function renderRadioOptions() {
     const selectedShow = showSelect.value;
     targetHintText.textContent = selectedShow;
 
-    const options = [DECOY_OPTIONS[0], selectedShow, DECOY_OPTIONS[1]];
+    // 현재 선택된 방송을 제외한 나머지 방송들 중에서 데코이 2개 추출
+    const otherShows = SHOW_OPTIONS.map(s => s.name).filter(n => n !== selectedShow);
+    // 무작위로 2개 골라서 데코이로 활용
+    const decoys = otherShows.sort(() => 0.5 - Math.random()).slice(0, 2);
+
+    const options = [decoys[0], selectedShow, decoys[1]].sort(() => 0.5 - Math.random());
+    
     radioList.innerHTML = options.map(opt => `
       <label class="radio-item">
         <input type="radio" name="schedule" value="${opt}">
@@ -854,10 +898,11 @@
     setTargetSecondsFromNow(10);
   });
 
-  renderRadioOptions();
+  // 초기 실행
+  initShowSelect();
   syncServerTime();
 
-  // 안정적인 시계 렌더링 루프 (애니메이션 프레임 + 인터벌 백업 이중 안전장치)
+  // 안정적인 시계 렌더링 루프
   function updateClock() {
     const now = getServerNow();
     const hh = String(now.getHours()).padStart(2, '0');
@@ -875,7 +920,7 @@
     requestAnimationFrame(clockLoop);
   }
   requestAnimationFrame(clockLoop);
-  setInterval(updateClock, 50); // 백그라운드 끊김 방지 백업
+  setInterval(updateClock, 50);
 
   // 로컬 스토리지 기록 관리 함수들
   function getHistory() {
@@ -1049,6 +1094,7 @@
     completeStep.classList.add('hidden');
     formStep.classList.remove('hidden');
     formFooter.classList.remove('hidden');
+    initShowSelect();
     setTargetSecondsFromNow(10);
     window.scrollTo(0, 0);
   });
