@@ -98,7 +98,7 @@
       font-size: 24px;
     }
 
-    /* 목표 오픈 시각 안내 (깔끔한 버전) */
+    /* 깔끔한 목표 시각 안내 박스 */
     .target-time-notice {
       margin-top: 6px;
       font-size: 12px;
@@ -742,7 +742,50 @@
     const hh = String(target.getHours()).padStart(2, '0');
     const mm = String(target.getMinutes()).padStart(2, '0');
     const ss = String(target.getSeconds()).padStart(2, '0');
-    targetTimeInput.value = `${hh}:${mm}:${ss}`; updateTargetNotice(); renderRadioOptions(); }  targetTimeInput.addEventListener('change', () => { if (!targetTimeInput.value) return; const [hh, mm, ss = 0] = targetTimeInput.value.split(':').map(Number); const target = getServerNow(); target.setHours(hh, mm, ss, 0); targetTimestamp = target.getTime(); updateTargetNotice(); });  set10SecBtn.addEventListener('click', () => { setTargetSecondsFromNow(10); });  renderRadioOptions(); syncServerTime();  function updateClock() { const now = getServerNow(); const hh = String(now.getHours()).padStart(2, '0'); const mm = String(now.getMinutes()).padStart(2, '0'); const ss = String(now.getSeconds()).padStart(2, '0'); const ms = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');  const timeHtml = `${hh}:${mm}:${ss}<span class="ms">.${ms}</span>`; clockEl.innerHTML = timeHtml; if (footerClockEl) { footerClockEl.innerHTML = timeHtml; }  requestAnimationFrame(updateClock); } requestAnimationFrame(updateClock);  finalSubmitBtn.addEventListener('click', () => { const clickTime = getServerNow().getTime();  if (targetTimestamp && clickTime < targetTimestamp) { const earlySec = ((targetTimestamp - clickTime) / 1000).toFixed(2); alert(`아직 신청 가능한 시간이 아닙니다! (오픈 시각보다 ${earlySec}초 빠릅니다)\n하단 시계를 보고 정각 00초 이후에 눌러주세요.`);
+    targetTimeInput.value = `${hh}:${mm}:${ss}`;
+    updateTargetNotice();
+    renderRadioOptions();
+  }
+
+  targetTimeInput.addEventListener('change', () => {
+    if (!targetTimeInput.value) return;
+    const [hh, mm, ss = 0] = targetTimeInput.value.split(':').map(Number);
+    const target = getServerNow();
+    target.setHours(hh, mm, ss, 0);
+    targetTimestamp = target.getTime();
+    updateTargetNotice();
+  });
+
+  set10SecBtn.addEventListener('click', () => {
+    setTargetSecondsFromNow(10);
+  });
+
+  renderRadioOptions();
+  syncServerTime();
+
+  function updateClock() {
+    const now = getServerNow();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    const ms = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
+
+    const timeHtml = `${hh}:${mm}:${ss}<span class="ms">.${ms}</span>`;
+    clockEl.innerHTML = timeHtml;
+    if (footerClockEl) {
+      footerClockEl.innerHTML = timeHtml;
+    }
+
+    requestAnimationFrame(updateClock);
+  }
+  requestAnimationFrame(updateClock);
+
+  finalSubmitBtn.addEventListener('click', () => {
+    const clickTime = getServerNow().getTime();
+
+    if (targetTimestamp && clickTime < targetTimestamp) {
+      const earlySec = ((targetTimestamp - clickTime) / 1000).toFixed(2);
+      alert(`아직 신청 가능한 시간이 아닙니다! (오픈 시각보다 ${earlySec}초 빠릅니다)\n하단 시계를 보고 정각 00초 이후에 눌러주세요.`);
       return;
     }
 
@@ -774,7 +817,7 @@
     const targetShow = showSelect.value;
 
     const isCorrectOption = selectedSchedule.value === targetShow;
-    const cutoffSec = 0.30; // 기본 마감 컷
+    const cutoffSec = 0.30; 
     const isSuccess = totalElapsed <= cutoffSec;
 
     let estimatedRank;
@@ -806,8 +849,8 @@
 
     resultSummary.innerHTML = `
       <div>• <strong>신청자:</strong> ${userName} (${userBirth})</div>
-      <div>• <strong>연락처:</strong> ${countryCode}${userPhone}</div>
-      <div>• <strong>선택 이벤트:</strong> ${selectedSchedule.value}${isCorrectOption ? '✅' : '❌(오답)'}</div>
+      <div>• <strong>연락처:</strong> ${countryCode} ${userPhone}</div>
+      <div>• <strong>선택 이벤트:</strong> ${selectedSchedule.value} ${isCorrectOption ? '✅' : '❌(오답)'}</div>
       <div>• <strong>모집 정원 / 예상 등수:</strong> ${capacity}명 중 <strong>약 ${estimatedRank}등</strong></div>
       <div>• <strong>내 클릭 반응 속도:</strong> 정각 후 <strong>+${totalElapsed.toFixed(2)}초</strong></div>
     `;
@@ -822,4 +865,34 @@
       feedbackBox.className = 'feedback-card success';
       feedbackBox.innerHTML = `
         <span class="feedback-title">🎉 선착순 합격 성공!</span>
-        
+        • 정각 오픈 후 클릭 기록: <strong>+${totalElapsed.toFixed(2)}초</strong> (예상 <strong>${estimatedRank}등</strong>)<br>
+        빛의 속도로 정확하게 접수되었습니다!
+      `;
+    } else {
+      const gap = (totalElapsed - cutoffSec).toFixed(2);
+      feedbackBox.className = 'feedback-card fail';
+      feedbackBox.innerHTML = `
+        <span class="feedback-title">🔥 경쟁자들에게 밀려 탈락! (${gap}초 늦음)</span>
+        정원 ${capacity}명 마감보다 늦어 약 <strong>${estimatedRank}등</strong>으로 밀렸습니다.<br><br>
+        💡 <strong>팁:</strong> 하단 실시간 시계가 <strong>00초 00밀리초</strong>가 되는 순간 망설임 없이 바로 클릭해 보세요!
+      `;
+    }
+
+    formStep.classList.add('hidden');
+    formFooter.classList.add('hidden');
+    completeStep.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+
+  retryBtn.addEventListener('click', () => {
+    headerTitle.textContent = '이벤트 신청';
+    completeStep.classList.add('hidden');
+    formStep.classList.remove('hidden');
+    formFooter.classList.remove('hidden');
+    setTargetSecondsFromNow(10);
+    window.scrollTo(0, 0);
+  });
+</script>
+
+</body>
+</html>
