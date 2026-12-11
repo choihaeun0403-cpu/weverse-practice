@@ -39,7 +39,6 @@
     .card-label { display: block; font-size: 15px; font-weight: 700; color: #111; margin-bottom: 6px; }
     .card-label span.req { color: #666; font-weight: 400; font-size: 14px; margin-left: 2px; }
     .card-subtext { font-size: 12px; color: #8e9299; margin-bottom: 12px; line-height: 1.4; }
-    .card-helper { font-size: 12px; color: #8e9299; margin-top: 8px; }
     .input-text { width: 100%; padding: 13px 14px; border: 1px solid #dcdfe4; border-radius: 8px; font-size: 15px; outline: none; background: #fff; }
     .input-text:focus { border-color: #00d2c4; }
 
@@ -62,6 +61,7 @@
     .footer-time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
     .footer-time span.ms { color: #00e5d4; font-size: 18px; }
     .btn-submit { width: 100%; padding: 16px; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; background-color: #00d2c4; color: #fff; cursor: pointer; }
+    .btn-submit:disabled { background-color: #9ca3af; cursor: wait; }
 
     .hidden { display: none !important; }
     .complete-screen { background-color: #fff; padding: 24px 20px; flex: 1; }
@@ -99,7 +99,7 @@
     <h1 id="headerTitle">이벤트 신청</h1>
     <div class="header-btns">
       <button type="button" class="btn-record-open" onclick="openRecordModal()">기록 보기</button>
-      <span class="badge">실전 선착순</span>
+      <span class="badge">예측 구걸 모드</span>
     </div>
   </header>
 
@@ -128,6 +128,13 @@
         <div class="control-inputs">
           <input type="time" id="targetTimeInput" step="1">
           <button type="button" class="btn-quick" id="set10SecBtn">10초 뒤</button>
+        </div>
+      </div>
+      <div class="control-row">
+        <label>통신 지연(구걸)</label>
+        <div class="control-inputs">
+          <input type="number" id="latencyInput" value="0.80" min="0.10" max="2.00" step="0.05">
+          <span style="color:#ccc; font-size:12px;">초</span>
         </div>
       </div>
       <div class="control-row">
@@ -231,6 +238,7 @@
 
   const targetTimeInput = document.getElementById('targetTimeInput');
   const set10SecBtn = document.getElementById('set10SecBtn');
+  const latencyInput = document.getElementById('latencyInput');
   const capacityInput = document.getElementById('capacityInput');
   
   const formStep = document.getElementById('formStep');
@@ -328,10 +336,12 @@
     const hh = String(tDate.getHours()).padStart(2, '0');
     const mm = String(tDate.getMinutes()).padStart(2, '0');
     const ss = String(tDate.getSeconds()).padStart(2, '0');
-    targetNoticeDisplay.innerHTML = `목표 오픈 시각: ${hh}시 ${mm}분 ${ss}초 00밀리초<br><span class="danger-highlight">🔥 매크로 경쟁 마감 컷: 정각 후 단 +0.25초 이내만 세이프!</span>`;
+    const lat = parseFloat(latencyInput.value || 0.80).toFixed(2);
+    targetNoticeDisplay.innerHTML = `목표 오픈: ${hh}시 ${mm}분 ${ss}초 00 (지연 ${lat}초 예상)<br><span class="danger-highlight">🔥 서버 도착 기준: 정각 후 0.00 ~ +0.30초 이내만 세이프!</span>`;
   }
 
   capacityInput.addEventListener('change', updateTargetNotice);
+  latencyInput.addEventListener('change', updateTargetNotice);
 
   function setTargetSecondsFromNow(seconds) {
     const now = getServerNow();
@@ -394,13 +404,13 @@
     if (successRecords.length > 0) {
       successRecords.sort((a, b) => a.elapsed - b.elapsed);
       const pb = successRecords[0];
-      modalPbContent.innerHTML = `⚡ 최고 반응 속도: <strong>+${pb.elapsed.toFixed(2)}초</strong> (예상 ${pb.rank}등 / ${pb.capacity}명)`;
+      modalPbContent.innerHTML = `⚡ 최고 서버 도착 기록: <strong>+${pb.elapsed.toFixed(2)}초</strong> (예상 ${pb.rank}등 / ${pb.capacity}명)`;
     } else {
-      modalPbContent.innerHTML = `아직 성공한 기록이 없습니다. 합격을 목표로 도전해보세요!`;
+      modalPbContent.innerHTML = `아직 성공한 기록이 없습니다. 정각 도착을 목표로 도전해보세요!`;
     }
     modalHistoryList.innerHTML = history.length === 0 ? `<div style="text-align:center; color:#888; padding:10px;">저장된 기록이 없습니다.</div>` : history.map(item => `
       <div class="history-item ${item.isSuccess ? 'success-item' : 'fail-item'}">
-        <div><strong>+${item.elapsed.toFixed(2)}초</strong> (${item.rank}등) <span style="font-size:10px; color:#666;">${item.isSuccess ? '✅ 성공' : '❌ 실패'}</span></div>
+        <div><strong>도착 ${item.elapsed >= 0 ? '+' : ''}${item.elapsed.toFixed(2)}초</strong> (${item.rank ? item.rank + '등' : '미오픈'}) <span style="font-size:10px; color:#666;">${item.isSuccess ? '✅ 성공' : '❌ 실패'}</span></div>
         <div style="color:#888; font-size:10px;">${item.date}</div>
       </div>
     `).join('');
@@ -411,11 +421,6 @@
 
   finalSubmitBtn.addEventListener('click', () => {
     const clickTime = getServerNow().getTime();
-    if (targetTimestamp && clickTime < targetTimestamp) {
-      alert(`아직 신청 가능한 시간이 아닙니다! (${((targetTimestamp - clickTime)/1000).toFixed(2)}초 빠름)`);
-      return;
-    }
-
     const userName = document.getElementById('userName').value.trim();
     const userPhone = document.getElementById('userPhone').value.trim();
     const userBirth = document.getElementById('userBirth').value.trim();
@@ -426,38 +431,89 @@
       return;
     }
 
-    const totalElapsed = (clickTime - targetTimestamp) / 1000;
-    const capacity = Math.max(10, parseInt(capacityInput.value, 10) || 150);
-    const targetShow = showSelect.value;
-    const isCorrectOption = selectedSchedule.value === targetShow;
-    const cutoffSec = 0.25;
-    const isSuccess = (totalElapsed <= cutoffSec) && isCorrectOption;
+    const baseLatency = Math.max(0.05, parseFloat(latencyInput.value) || 0.80);
+    // 실제 통신처럼 ±0.03초 미세 오차 반영
+    const jitter = (Math.random() - 0.5) * 0.06;
+    const actualLatency = Math.max(0.05, baseLatency + jitter);
+    const latencyMs = Math.round(actualLatency * 1000);
 
-    let estimatedRank = totalElapsed <= 0.02 ? Math.floor(Math.random() * 5) + 1 : (totalElapsed <= cutoffSec ? Math.min(capacity, Math.max(1, Math.floor((totalElapsed / cutoffSec) * capacity))) : Math.floor(capacity + 1 + (totalElapsed - cutoffSec) * 800));
+    finalSubmitBtn.disabled = true;
+    finalSubmitBtn.textContent = "신청 처리 중... (서버 통신 중)";
 
-    const nowD = new Date();
-    saveRecord({ elapsed: totalElapsed, rank: estimatedRank, capacity, isSuccess, date: `${String(nowD.getHours()).padStart(2,'0')}:${String(nowD.getMinutes()).padStart(2,'0')}:${String(nowD.getSeconds()).padStart(2,'0')}` });
+    setTimeout(() => {
+      finalSubmitBtn.disabled = false;
+      finalSubmitBtn.textContent = "신청하기";
 
-    headerTitle.textContent = '신청 상세';
-    statusIcon.className = `status-icon ${isSuccess ? 'success' : 'fail'}`;
-    statusIcon.textContent = isSuccess ? '✓' : (!isCorrectOption ? '!' : '✕');
-    completeTitle.textContent = isSuccess ? '이벤트 신청이 완료되었습니다' : (!isCorrectOption ? '신청 완료 (선택지 오답)' : '이벤트 신청이 완료되었습니다 (정원 초과)');
+      const arrivalTime = clickTime + latencyMs;
+      const clickDiffSec = (clickTime - targetTimestamp) / 1000;
+      const arrivalElapsed = (arrivalTime - targetTimestamp) / 1000;
 
-    resultSummary.innerHTML = `
-      <div>• <strong>신청자:</strong> ${userName} (${userBirth})</div>
-      <div>• <strong>연락처:</strong> ${document.getElementById('countryCode').value} ${userPhone}</div>
-      <div>• <strong>선택 이벤트:</strong> ${selectedSchedule.value} ${isCorrectOption ? '✅' : '❌(오답)'}</div>
-      <div>• <strong>모집 정원 / 예상 등수:</strong> ${capacity}명 중 <strong>약 ${estimatedRank}등</strong></div>
-      <div>• <strong>내 클릭 반응 속도:</strong> 정각 후 <strong>+${totalElapsed.toFixed(2)}초</strong></div>
-    `;
+      const capacity = Math.max(10, parseInt(capacityInput.value, 10) || 150);
+      const targetShow = showSelect.value;
+      const isCorrectOption = selectedSchedule.value === targetShow;
+      const cutoffSec = 0.30;
 
-    feedbackBox.className = `feedback-card ${isSuccess ? 'success' : 'fail'}`;
-    feedbackBox.innerHTML = !isCorrectOption ? `<span class="feedback-title">⚠️ 이벤트 선택 오류!</span>목표 이벤트는 <strong>[${targetShow}]</strong>입니다.` : (isSuccess ? `<span class="feedback-title">🎉 선착순 합격 성공!</span>+${totalElapsed.toFixed(2)}초 (예상 ${estimatedRank}등)` : `<span class="feedback-title">🔥 탈락! (+${(totalElapsed - cutoffSec).toFixed(2)}초 늦음)</span>정원 ${capacity}명 마감보다 늦었습니다.`);
+      const isTooEarly = arrivalElapsed < 0;
+      const isSuccess = (!isTooEarly) && (arrivalElapsed <= cutoffSec) && isCorrectOption;
 
-    formStep.classList.add('hidden');
-    formFooter.classList.add('hidden');
-    completeStep.classList.remove('hidden');
-    window.scrollTo(0, 0);
+      let estimatedRank = null;
+      if (!isTooEarly) {
+        estimatedRank = arrivalElapsed <= 0.02
+          ? Math.floor(Math.random() * 5) + 1
+          : (arrivalElapsed <= cutoffSec
+              ? Math.min(capacity, Math.max(1, Math.floor((arrivalElapsed / cutoffSec) * capacity)))
+              : Math.floor(capacity + 1 + (arrivalElapsed - cutoffSec) * 800));
+      }
+
+      const nowD = new Date();
+      saveRecord({
+        elapsed: arrivalElapsed,
+        rank: estimatedRank,
+        capacity,
+        isSuccess,
+        date: `${String(nowD.getHours()).padStart(2,'0')}:${String(nowD.getMinutes()).padStart(2,'0')}:${String(nowD.getSeconds()).padStart(2,'0')}`
+      });
+
+      const clickLabel = clickDiffSec < 0
+        ? `정각 전 <strong>${Math.abs(clickDiffSec).toFixed(2)}초</strong> (예측 샷)`
+        : `정각 후 <strong>+${clickDiffSec.toFixed(2)}초</strong>`;
+
+      const arrivalLabel = arrivalElapsed < 0
+        ? `정각 전 <strong>-${Math.abs(arrivalElapsed).toFixed(2)}초</strong> (미오픈 컷)`
+        : `정각 후 <strong>+${arrivalElapsed.toFixed(2)}초</strong>`;
+
+      headerTitle.textContent = '신청 상세';
+      statusIcon.className = `status-icon ${isSuccess ? 'success' : 'fail'}`;
+      statusIcon.textContent = isSuccess ? '✓' : (isTooEarly ? '⏳' : (!isCorrectOption ? '!' : '✕'));
+      completeTitle.textContent = isSuccess
+        ? '이벤트 신청이 완료되었습니다'
+        : (isTooEarly ? '신청 불가 (아직 오픈 전 도착)' : (!isCorrectOption ? '신청 완료 (선택지 오답)' : '이벤트 신청이 완료되었습니다 (정원 초과)'));
+
+      resultSummary.innerHTML = `
+        <div>• <strong>신청자:</strong> ${userName} (${userBirth})</div>
+        <div>• <strong>선택 이벤트:</strong> ${selectedSchedule.value} ${isCorrectOption ? '✅' : '❌(오답)'}</div>
+        <div>• <strong>버튼 클릭 시점:</strong> ${clickLabel}</div>
+        <div>• <strong>통신 지연 시간:</strong> +${actualLatency.toFixed(2)}초</div>
+        <div>• <strong>실제 서버 도착:</strong> ${arrivalLabel}</div>
+        <div>• <strong>예상 등수:</strong> ${isTooEarly ? '접수 무효 (오픈 전)' : `${capacity}명 중 <strong>약 ${estimatedRank}등</strong>`}</div>
+      `;
+
+      feedbackBox.className = `feedback-card ${isSuccess ? 'success' : 'fail'}`;
+      if (isTooEarly) {
+        feedbackBox.innerHTML = `<span class="feedback-title">⏳ 너무 일찍 눌렀습니다! (${Math.abs(arrivalElapsed).toFixed(2)}초 빠름)</span>서버에 너무 빨리 도착해 오픈 전으로 튕겼습니다. 다음엔 <strong>${Math.abs(arrivalElapsed).toFixed(2)}초 정도 더 기다렸다가</strong> 눌러보세요!`;
+      } else if (!isCorrectOption) {
+        feedbackBox.innerHTML = `<span class="feedback-title">⚠️ 이벤트 선택 오류!</span>목표 이벤트는 <strong>[${targetShow}]</strong>입니다.`;
+      } else if (isSuccess) {
+        feedbackBox.innerHTML = `<span class="feedback-title">🎉 완벽한 구걸 예측 성공!</span>통신 지연을 정확히 계산해 정각 후 <strong>+${arrivalElapsed.toFixed(2)}초</strong>에 서버에 안착했습니다! (예상 ${estimatedRank}등)`;
+      } else {
+        feedbackBox.innerHTML = `<span class="feedback-title">🔥 서버 도착 지연 탈락! (+${(arrivalElapsed - cutoffSec).toFixed(2)}초 늦음)</span>통신 지연(${actualLatency.toFixed(2)}초) 때문에 정각보다 늦게 도착했습니다. 다음엔 <strong>약 ${actualLatency.toFixed(2)}초 미리</strong> 예측 샷을 날려보세요!`;
+      }
+
+      formStep.classList.add('hidden');
+      formFooter.classList.add('hidden');
+      completeStep.classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }, latencyMs);
   });
 
   retryBtn.addEventListener('click', () => {
