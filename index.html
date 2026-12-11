@@ -3,633 +3,98 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>위버스 사녹 폼림 연습 사이트</title>
+  <title>위버스 사녹 폼림 연습</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    }
-
-    body {
-      background-color: #f4f5f7;
-      color: #222;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 480px;
-      background-color: #f8f9fa;
-      min-height: 100vh;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.06);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    header {
-      padding: 16px 20px;
-      border-bottom: 1px solid #eee;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background-color: #fff;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    header h1 {
-      font-size: 18px;
-      font-weight: 700;
-      color: #111;
-    }
-
-    .header-btns {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .badge {
-      background-color: #ff4757;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 12px;
-    }
-
-    .btn-record-open {
-      background-color: #252a34;
-      color: #00e5d4;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 12px;
-      border: none;
-      cursor: pointer;
-    }
-    .btn-record-open:hover {
-      background-color: #161920;
-    }
-
-    /* 실시간 표준 서버 시계 및 설정 영역 */
-    .timer-box {
-      background-color: #161920;
-      color: #fff;
-      padding: 16px 18px;
-      text-align: center;
-    }
-
-    .sync-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: #00e5d4;
-      background-color: rgba(0, 229, 212, 0.12);
-      padding: 3px 10px;
-      border-radius: 20px;
-      margin-bottom: 6px;
-    }
-
-    .sync-dot {
-      width: 6px;
-      height: 6px;
-      background-color: #00e5d4;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .current-time {
-      font-size: 28px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.5px;
-      color: #ffffff;
-    }
-
-    .current-time span.ms {
-      color: #00e5d4;
-      font-size: 24px;
-    }
-
-    /* 마감 컷 안내 문구 포함 박스 */
-    .target-time-notice {
-      margin-top: 6px;
-      font-size: 12px;
-      color: #00e5d4;
-      background: rgba(255, 71, 87, 0.1);
-      border: 1px solid rgba(255, 71, 87, 0.3);
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-weight: 600;
-      line-height: 1.45;
-    }
-
-    .target-time-notice span.danger-highlight {
-      color: #ff6b81;
-      font-weight: 700;
-    }
-
-    .offset-controls {
-      margin-top: 8px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: #9ca3af;
-    }
-
-    .btn-tiny {
-      background: #282d38;
-      border: 1px solid #3c4252;
-      color: #d1d5db;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .btn-tiny:hover {
-      background: #373e4d;
-    }
-
-    .control-panel {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid #2a2f3b;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      font-size: 13px;
-    }
-
-    .control-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 0 6px;
-    }
-
-    .control-row label {
-      color: #b0b6c2;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .control-inputs {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .control-panel select,
-    .control-panel input[type="time"],
-    .control-panel input[type="number"] {
-      background: #252a34;
-      border: 1px solid #404756;
-      color: #fff;
-      padding: 5px 8px;
-      border-radius: 6px;
-      font-size: 13px;
-    }
-
-    .control-panel select {
-      font-weight: 600;
-      color: #00e5d4;
-    }
-
-    .control-panel input[type="number"] {
-      width: 64px;
-      text-align: center;
-      font-weight: 700;
-      color: #ff6b81;
-    }
-
-    .btn-quick {
-      background-color: #00b8ad;
-      color: #fff;
-      font-weight: 600;
-      border: none;
-      padding: 6px 9px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-quick:hover {
-      background-color: #009e94;
-    }
-
-    /* 본문 카드형 폼 영역 */
-    .content {
-      padding: 16px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .form-card {
-      background-color: #ffffff;
-      border-radius: 14px;
-      padding: 18px 16px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-      border: 1px solid #eceef0;
-    }
-
-    .card-label {
-      display: block;
-      font-size: 15px;
-      font-weight: 700;
-      color: #111;
-      margin-bottom: 6px;
-    }
-
-    .card-label span.req {
-      color: #666;
-      font-weight: 400;
-      font-size: 14px;
-      margin-left: 2px;
-    }
-
-    .card-subtext {
-      font-size: 12px;
-      color: #8e9299;
-      margin-bottom: 12px;
-      line-height: 1.4;
-    }
-
-    .card-helper {
-      font-size: 12px;
-      color: #8e9299;
-      margin-top: 8px;
-    }
-
-    .input-text {
-      width: 100%;
-      padding: 13px 14px;
-      border: 1px solid #dcdfe4;
-      border-radius: 8px;
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s;
-      background-color: #fff;
-    }
-
-    .input-text:focus {
-      border-color: #00d2c4;
-    }
-
-    /* 전화번호 입력 영역 */
-    .phone-input-wrap {
-      display: flex;
-      align-items: center;
-      border: 1px solid #dcdfe4;
-      border-radius: 8px;
-      background-color: #fff;
-      overflow: hidden;
-      transition: border-color 0.2s;
-    }
-
-    .phone-input-wrap:focus-within {
-      border-color: #00d2c4;
-    }
-
-    .country-select {
-      border: none;
-      background: transparent;
-      padding: 13px 10px 13px 14px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #222;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .phone-divider {
-      width: 1px;
-      height: 20px;
-      background-color: #e5e7eb;
-    }
-
-    .phone-input {
-      flex: 1;
-      border: none;
-      padding: 13px 14px;
-      font-size: 15px;
-      outline: none;
-    }
-
-    /* 객관식 선택지 스타일 */
-    .radio-list {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .radio-item {
-      display: flex;
-      align-items: center;
-      padding: 14px 4px;
-      border-bottom: 1px solid #f1f3f5;
-      cursor: pointer;
-    }
-
-    .radio-item:last-child {
-      border-bottom: none;
-      padding-bottom: 4px;
-    }
-
-    .radio-item input[type="radio"] {
-      accent-color: #00d2c4;
-      width: 20px;
-      height: 20px;
-      margin-right: 12px;
-      cursor: pointer;
-    }
-
-    .radio-item span {
-      font-size: 15px;
-      font-weight: 500;
-      color: #222;
-    }
-
-    /* 약관 안내 문구 */
-    .agree-notice-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #222;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #f1f3f5;
-    }
-
-    .agree-sub {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      color: #555;
-      padding-top: 12px;
-    }
-
-    /* 하단 버튼 영역 */
-    .bottom-area {
-      padding: 12px 16px 28px;
-      background-color: #f8f9fa;
-      position: sticky;
-      bottom: 0;
-      border-top: 1px solid #eee;
-      box-shadow: 0 -4px 10px rgba(0,0,0,0.03);
-    }
-
-    .footer-clock-box {
-      background-color: #161920;
-      color: #fff;
-      padding: 10px;
-      text-align: center;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
-
-    .footer-time {
-      font-size: 20px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: #ffffff;
-    }
-
-    .footer-time span.ms {
-      color: #00e5d4;
-      font-size: 18px;
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 16px;
-      border: none;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 700;
-      background-color: #00d2c4;
-      color: #fff;
-      cursor: pointer;
-      transition: background-color 0.15s;
-    }
-
-    .btn-submit:hover {
-      background-color: #00bfb3;
-    }
-
-    .btn-submit:active {
-      background-color: #00a89d;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* 완료 화면 스타일 */
-    .complete-screen {
-      background-color: #ffffff;
-      padding: 24px 20px;
-      flex: 1;
-    }
-
-    .complete-box {
-      text-align: center;
-      padding: 16px 4px;
-    }
-
-    .status-icon {
-      width: 64px;
-      height: 64px;
-      color: #fff;
-      font-size: 32px;
-      font-weight: bold;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 16px;
-    }
-
-    .status-icon.success {
-      background-color: #00d2c4;
-    }
-
-    .status-icon.fail {
-      background-color: #ff5a5f;
-    }
-
-    .complete-title {
-      font-size: 22px;
-      font-weight: 700;
-      color: #111;
-      margin-bottom: 24px;
-    }
-
-    .result-card {
-      background-color: #f8f9fa;
-      border: 1px solid #eee;
-      border-radius: 16px;
-      padding: 16px;
-      text-align: left;
-      font-size: 14px;
-      line-height: 1.7;
-      margin-bottom: 14px;
-    }
-
-    .feedback-card {
-      border-radius: 12px;
-      padding: 14px;
-      text-align: left;
-      font-size: 14px;
-      line-height: 1.6;
-      margin-bottom: 16px;
-    }
-
-    .feedback-card.success {
-      background-color: #e6fbf9;
-      border: 1px solid #99efe8;
-      color: #006b63;
-    }
-
-    .feedback-card.fail {
-      background-color: #fff1f2;
-      border: 1px solid #fecdd3;
-      color: #be123c;
-    }
-
-    .feedback-title {
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 4px;
-      display: block;
-    }
-
-    .btn-retry {
-      background-color: #222;
-      color: #fff;
-      padding: 15px 24px;
-      border: none;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-    }
-
-    /* 기록 모달 팝업 창 스타일 */
-    .modal-overlay {
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.5);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 100;
-    }
-    .modal-content {
-      background: #fff;
-      width: 90%;
-      max-width: 400px;
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-      max-height: 80vh;
-      display: flex;
-      flex-direction: column;
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      border-bottom: 1px solid #eee;
-      padding-bottom: 10px;
-    }
-    .modal-header h3 {
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .btn-close-modal {
-      background: none;
-      border: none;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-      color: #666;
-    }
-    .pb-card {
-      background: linear-gradient(135deg, #161920, #252a34);
-      color: #fff;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-      text-align: left;
-      font-size: 13px;
-    }
-    .pb-title {
-      color: #00e5d4;
-      font-weight: 700;
-      margin-bottom: 4px;
-      font-size: 12px;
-    }
-    .history-box {
-      background-color: #f8f9fa;
-      border: 1px solid #eee;
-      border-radius: 12px;
-      padding: 12px;
-      text-align: left;
-      flex: 1;
-      overflow-y: auto;
-      max-height: 250px;
-    }
-    .history-title {
-      font-weight: 700;
-      font-size: 12px;
-      color: #444;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
-    }
-    .history-item {
-      background: #fff;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid #e5e7eb;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .history-item.success-item {
-      border-left: 3px solid #00d2c4;
-    }
-    .history-item.fail-item {
-      border-left: 3px solid #ff5a5f;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background-color: #f4f5f7; color: #222; display: flex; justify-content: center; min-height: 100vh; }
+    .container { width: 100%; max-width: 480px; background-color: #f8f9fa; min-height: 100vh; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.06); }
+    header { padding: 16px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; background-color: #fff; position: sticky; top: 0; z-index: 10; }
+    header h1 { font-size: 18px; font-weight: 700; color: #111; }
+    .header-btns { display: flex; gap: 6px; align-items: center; }
+    .badge { background-color: #ff4757; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 12px; }
+    .btn-record-open { background-color: #252a34; color: #00e5d4; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 12px; border: none; cursor: pointer; }
+    
+    .timer-box { background-color: #161920; color: #fff; padding: 16px 18px; text-align: center; }
+    .sync-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #00e5d4; background-color: rgba(0, 229, 212, 0.12); padding: 3px 10px; border-radius: 20px; margin-bottom: 6px; }
+    .sync-dot { width: 6px; height: 6px; background-color: #00e5d4; border-radius: 50%; display: inline-block; }
+    .current-time { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+    .current-time span.ms { color: #00e5d4; font-size: 24px; }
+    .target-time-notice { margin-top: 6px; font-size: 12px; color: #00e5d4; background: rgba(255, 71, 87, 0.1); border: 1px solid rgba(255, 71, 87, 0.3); padding: 6px 10px; border-radius: 6px; font-weight: 600; line-height: 1.45; }
+    .danger-highlight { color: #ff6b81; font-weight: 700; }
+    
+    .offset-controls { margin-top: 8px; display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 11px; color: #9ca3af; }
+    .btn-tiny { background: #282d38; border: 1px solid #3c4252; color: #d1d5db; padding: 2px 7px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+    
+    .control-panel { margin-top: 12px; padding-top: 12px; border-top: 1px solid #2a2f3b; display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
+    .control-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 6px; }
+    .control-row label { color: #b0b6c2; font-size: 12px; white-space: nowrap; }
+    .control-inputs { display: flex; align-items: center; gap: 5px; }
+    .control-panel select, .control-panel input[type="time"], .control-panel input[type="number"] { background: #252a34; border: 1px solid #404756; color: #fff; padding: 5px 8px; border-radius: 6px; font-size: 13px; }
+    .control-panel select { font-weight: 600; color: #00e5d4; }
+    .control-panel input[type="number"] { width: 64px; text-align: center; font-weight: 700; color: #ff6b81; }
+    .btn-quick { background-color: #00b8ad; color: #fff; font-weight: 600; border: none; padding: 6px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+
+    .content { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .form-card { background-color: #fff; border-radius: 14px; padding: 18px 16px; border: 1px solid #eceef0; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .card-label { display: block; font-size: 15px; font-weight: 700; color: #111; margin-bottom: 6px; }
+    .card-label span.req { color: #666; font-weight: 400; font-size: 14px; margin-left: 2px; }
+    .card-subtext { font-size: 12px; color: #8e9299; margin-bottom: 12px; line-height: 1.4; }
+    .card-helper { font-size: 12px; color: #8e9299; margin-top: 8px; }
+    .input-text { width: 100%; padding: 13px 14px; border: 1px solid #dcdfe4; border-radius: 8px; font-size: 15px; outline: none; background: #fff; }
+    .input-text:focus { border-color: #00d2c4; }
+
+    .phone-input-wrap { display: flex; align-items: center; border: 1px solid #dcdfe4; border-radius: 8px; background: #fff; overflow: hidden; }
+    .country-select { border: none; background: transparent; padding: 13px 10px 13px 14px; font-size: 15px; font-weight: 600; outline: none; }
+    .phone-divider { width: 1px; height: 20px; background-color: #e5e7eb; }
+    .phone-input { flex: 1; border: none; padding: 13px 14px; font-size: 15px; outline: none; }
+
+    .radio-list { display: flex; flex-direction: column; }
+    .radio-item { display: flex; align-items: center; padding: 14px 4px; border-bottom: 1px solid #f1f3f5; cursor: pointer; }
+    .radio-item:last-child { border-bottom: none; padding-bottom: 4px; }
+    .radio-item input[type="radio"] { accent-color: #00d2c4; width: 20px; height: 20px; margin-right: 12px; cursor: pointer; }
+    .radio-item span { font-size: 15px; font-weight: 500; color: #222; }
+
+    .agree-notice-title { font-size: 14px; font-weight: 700; color: #222; padding-bottom: 12px; border-bottom: 1px solid #f1f3f5; }
+    .agree-sub { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #555; padding-top: 12px; }
+
+    .bottom-area { padding: 12px 16px 28px; background-color: #f8f9fa; position: sticky; bottom: 0; border-top: 1px solid #eee; }
+    .footer-clock-box { background-color: #161920; color: #fff; padding: 10px; text-align: center; border-radius: 8px; margin-bottom: 10px; }
+    .footer-time { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+    .footer-time span.ms { color: #00e5d4; font-size: 18px; }
+    .btn-submit { width: 100%; padding: 16px; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; background-color: #00d2c4; color: #fff; cursor: pointer; }
+
+    .hidden { display: none !important; }
+    .complete-screen { background-color: #fff; padding: 24px 20px; flex: 1; }
+    .complete-box { text-align: center; padding: 16px 4px; }
+    .status-icon { width: 64px; height: 64px; color: #fff; font-size: 32px; font-weight: bold; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+    .status-icon.success { background-color: #00d2c4; }
+    .status-icon.fail { background-color: #ff5a5f; }
+    .complete-title { font-size: 22px; font-weight: 700; color: #111; margin-bottom: 24px; }
+    .result-card { background-color: #f8f9fa; border: 1px solid #eee; border-radius: 16px; padding: 16px; text-align: left; font-size: 14px; line-height: 1.7; margin-bottom: 14px; }
+    .feedback-card { border-radius: 12px; padding: 14px; text-align: left; font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+    .feedback-card.success { background-color: #e6fbf9; border: 1px solid #99efe8; color: #006b63; }
+    .feedback-card.fail { background-color: #fff1f2; border: 1px solid #fecdd3; color: #be123c; }
+    .feedback-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; display: block; }
+    .btn-retry { background-color: #222; color: #fff; padding: 15px 24px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 100; }
+    .modal-content { background: #fff; width: 90%; max-width: 400px; border-radius: 16px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); max-height: 80vh; display: flex; flex-direction: column; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    .modal-header h3 { font-size: 16px; font-weight: 700; }
+    .btn-close-modal { background: none; border: none; font-size: 18px; font-weight: bold; cursor: pointer; color: #666; }
+    .pb-card { background: linear-gradient(135deg, #161920, #252a34); color: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px; text-align: left; font-size: 13px; }
+    .pb-title { color: #00e5d4; font-weight: 700; margin-bottom: 4px; font-size: 12px; }
+    .history-box { background-color: #f8f9fa; border: 1px solid #eee; border-radius: 12px; padding: 12px; text-align: left; flex: 1; overflow-y: auto; max-height: 250px; }
+    .history-title { font-weight: 700; font-size: 12px; color: #444; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .history-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .history-item { background: #fff; padding: 8px 10px; border-radius: 6px; border: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+    .history-item.success-item { border-left: 3px solid #00d2c4; }
+    .history-item.fail-item { border-left: 3px solid #ff5a5f; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- 상단 헤더 -->
   <header>
     <h1 id="headerTitle">이벤트 신청</h1>
     <div class="header-btns">
@@ -638,15 +103,12 @@
     </div>
   </header>
 
-  <!-- 실시간 표준 서버 시계 및 설정 영역 -->
   <div class="timer-box">
     <div class="sync-status" id="syncStatus">
       <span class="sync-dot"></span>
       <span id="syncText">표준 서버 시간 동기화 중...</span>
     </div>
     <div class="current-time" id="clock">00:00:00<span class="ms">.00</span></div>
-    
-    <!-- 마감 컷 안내 문구 -->
     <div class="target-time-notice" id="targetNoticeDisplay">목표 오픈 시각 계산 중...</div>
 
     <div class="offset-controls">
@@ -659,19 +121,15 @@
     <div class="control-panel">
       <div class="control-row">
         <label for="showSelect">목표 방송</label>
-        <div class="control-inputs">
-          <select id="showSelect"></select>
-        </div>
+        <div class="control-inputs"><select id="showSelect"></select></div>
       </div>
-
       <div class="control-row">
         <label>오픈 시각</label>
         <div class="control-inputs">
           <input type="time" id="targetTimeInput" step="1">
-          <button type="button" class="btn-quick" id="set10SecBtn">10초 뒤 설정</button>
+          <button type="button" class="btn-quick" id="set10SecBtn">10초 뒤</button>
         </div>
       </div>
-
       <div class="control-row">
         <label>모집 정원</label>
         <div class="control-inputs">
@@ -682,15 +140,12 @@
     </div>
   </div>
 
-  <!-- [1단계] 개인정보 입력 + 선택지 폼 화면 -->
   <div id="formStep" class="content">
-    <!-- 신청자 이름 -->
     <div class="form-card">
       <label class="card-label" for="userName">신청자 이름을 입력해 주세요. <span class="req">(필수)</span></label>
       <input type="text" id="userName" class="input-text" placeholder="신분증과 동일한 이름 입력">
     </div>
 
-    <!-- 전화번호 입력 칸 -->
     <div class="form-card">
       <label class="card-label" for="userPhone">전화번호를 입력해 주세요. <span class="req">(필수)</span></label>
       <div class="phone-input-wrap">
@@ -700,40 +155,29 @@
           <option value="+1">+1</option>
         </select>
         <div class="phone-divider"></div>
-        <input type="tel" id="userPhone" class="phone-input" maxlength="11" placeholder="01012345678 ('-' 제외)">
+        <input type="tel" id="userPhone" class="phone-input" maxlength="11" placeholder="01012345678">
       </div>
     </div>
 
-    <!-- 생년월일 입력 칸 -->
     <div class="form-card">
       <label class="card-label" for="userBirth">생년월일을 입력해 주세요. <span class="req">(필수)</span></label>
       <div class="card-subtext">신청 일자를 기준으로 만 15세 이상만 신청할 수 있습니다.</div>
       <input type="text" id="userBirth" class="input-text" maxlength="8" placeholder="예: 20050815">
-      <div class="card-helper">연, 월, 일 순으로 입력해 주세요.</div>
     </div>
 
-    <!-- 동적 이벤트명 선택지 (1번: I Want You, 2번: 해당 음방 이벤트명, 3번: ENGENE) -->
     <div class="form-card">
       <label class="card-label">참여를 희망하는 이벤트명 선택 <span class="req">(필수)</span></label>
       <div class="card-subtext">하나만 선택할 수 있습니다. (목표: <strong id="targetHintText" style="color:#00a89d;">계산 중...</strong>)</div>
       <div class="radio-list" id="radioList"></div>
     </div>
 
-    <!-- 약관 안내 문구 -->
     <div class="form-card">
       <div class="agree-notice-title">이용약관을 확인했으며, 개인정보 수집·이용 및 제공에 동의합니다.</div>
-      <div class="agree-sub">
-        <span>개인정보 수집 이용 동의</span>
-        <span>∨</span>
-      </div>
-      <div class="agree-sub">
-        <span>개인정보 제3자 제공 동의</span>
-        <span>∨</span>
-      </div>
+      <div class="agree-sub"><span>개인정보 수집 이용 동의</span><span>∨</span></div>
+      <div class="agree-sub"><span>개인정보 제3자 제공 동의</span><span>∨</span></div>
     </div>
   </div>
 
-  <!-- 하단 버튼 영역 -->
   <div id="formFooter" class="bottom-area">
     <div class="footer-clock-box">
       <div class="footer-time" id="footerClock">00:00:00<span class="ms">.00</span></div>
@@ -741,32 +185,26 @@
     <button type="button" id="finalSubmitBtn" class="btn-submit">신청하기</button>
   </div>
 
-  <!-- [2단계] 신청 상세 및 완료 피드백 화면 -->
   <div id="completeStep" class="complete-screen hidden">
     <div class="complete-box">
       <div class="status-icon" id="statusIcon">✓</div>
       <div class="complete-title" id="completeTitle">이벤트 신청이 완료되었습니다</div>
-
       <div class="result-card" id="resultSummary"></div>
       <div class="feedback-card" id="feedbackBox"></div>
-
       <button type="button" class="btn-retry" id="retryBtn">다시 연습하기 (10초 뒤 오픈)</button>
     </div>
   </div>
 
-  <!-- 기록 보기 모달 창 (숨김 상태) -->
   <div id="recordModal" class="modal-overlay hidden">
     <div class="modal-content">
       <div class="modal-header">
         <h3>📊 내 연습 기록</h3>
         <button type="button" class="btn-close-modal" onclick="closeRecordModal()">✕</button>
       </div>
-
-      <div class="pb-card" id="modalPbCard">
+      <div class="pb-card">
         <div class="pb-title">🏆 개인 최고 기록 (PB)</div>
         <div id="modalPbContent">아직 기록이 없습니다.</div>
       </div>
-
       <div class="history-box">
         <div class="history-title">
           <span>최근 히스토리 (최대 20개)</span>
@@ -813,15 +251,11 @@
   let serverOffsetMs = 0;
   let targetTimestamp = null;
 
-  function getServerNow() {
-    return new Date(Date.now() + serverOffsetMs);
-  }
+  function getServerNow() { return new Date(Date.now() + serverOffsetMs); }
 
-  // 요일별 최신 날짜 계산 (목: 4, 금: 5, 토: 6, 일: 0)
   function getUpcomingShowDates() {
     const now = getServerNow();
     const todayDay = now.getDay();
-
     function getNextDayOfWeek(targetDay) {
       let d = new Date(now);
       let diff = (targetDay - todayDay + 7) % 7;
@@ -832,17 +266,11 @@
       const dd = String(d.getDate()).padStart(2, '0');
       return `${yy}${mm}${dd}`;
     }
-
-    const mkaDate = getNextDayOfWeek(4);         // 목요일
-    const musicBankDate = getNextDayOfWeek(5);   // 금요일
-    const musicCoreDate = getNextDayOfWeek(6);   // 토요일
-    const inkigayoDate = getNextDayOfWeek(0);    // 일요일
-
     return [
-      { name: `${mkaDate} Mnet 엠카운트다운`, label: `${mkaDate} Mnet 엠카운트다운` },
-      { name: `${musicBankDate} KBS 뮤직뱅크`, label: `${musicBankDate} KBS 뮤직뱅크` },
-      { name: `${musicCoreDate} MBC 쇼! 음악중심`, label: `${musicCoreDate} MBC 쇼! 음악중심` },
-      { name: `${inkigayoDate} SBS 인기가요`, label: `${inkigayoDate} SBS 인기가요` }
+      { name: `${getNextDayOfWeek(4)} Mnet 엠카운트다운`, label: `${getNextDayOfWeek(4)} Mnet 엠카운트다운` },
+      { name: `${getNextDayOfWeek(5)} KBS 뮤직뱅크`, label: `${getNextDayOfWeek(5)} KBS 뮤직뱅크` },
+      { name: `${getNextDayOfWeek(6)} MBC 쇼! 음악중심`, label: `${getNextDayOfWeek(6)} MBC 쇼! 음악중심` },
+      { name: `${getNextDayOfWeek(0)} SBS 인기가요`, label: `${getNextDayOfWeek(0)} SBS 인기가요` }
     ];
   }
 
@@ -851,14 +279,10 @@
   function initShowSelect() {
     SHOW_OPTIONS = getUpcomingShowDates();
     const currentSelected = showSelect.value;
-    
     showSelect.innerHTML = SHOW_OPTIONS.map((opt, idx) => `
       <option value="${opt.name}" ${idx === 1 ? 'selected' : ''}>${opt.label}</option>
     `).join('');
-
-    if (currentSelected) {
-      showSelect.value = currentSelected;
-    }
+    if (currentSelected) showSelect.value = currentSelected;
     renderRadioOptions();
   }
 
@@ -867,50 +291,27 @@
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3000);
-      const response = await fetch('https://worldtimeapi.org/api/timezone/Asia/Seoul', { 
-        cache: 'no-store',
-        signal: controller.signal 
-      });
+      const response = await fetch('https://worldtimeapi.org/api/timezone/Asia/Seoul', { cache: 'no-store', signal: controller.signal });
       clearTimeout(timeoutId);
       const data = await response.json();
-      
-      const t1 = Date.now();
-      const serverTime = new Date(data.datetime).getTime();
-      serverOffsetMs = Math.round(serverTime - t1);
-
+      serverOffsetMs = Math.round(new Date(data.datetime).getTime() - Date.now());
       syncText.textContent = `표준 서버시 동기화 완료 (오차 ${serverOffsetMs}ms)`;
-      updateOffsetDisplay();
-      initShowSelect();
-      setTargetSecondsFromNow(10);
     } catch (e) {
       serverOffsetMs = 0;
       syncText.textContent = "기기 표준시 모드 (정상 작동 중)";
-      updateOffsetDisplay();
-      initShowSelect();
-      setTargetSecondsFromNow(10);
     }
-  }
-
-  function adjustOffset(deltaMs) {
-    serverOffsetMs += deltaMs;
     updateOffsetDisplay();
+    initShowSelect();
+    setTargetSecondsFromNow(10);
   }
 
-  function updateOffsetDisplay() {
-    offsetDisplay.textContent = (serverOffsetMs / 1000).toFixed(1);
-  }
+  function adjustOffset(deltaMs) { serverOffsetMs += deltaMs; updateOffsetDisplay(); }
+  function updateOffsetDisplay() { offsetDisplay.textContent = (serverOffsetMs / 1000).toFixed(1); }
 
-  // 선택지 규칙: 첫 번째 "I Want You", 두 번째 "해당 음방 이벤트명", 세 번째 "ENGENE"
   function renderRadioOptions() {
     const selectedShow = showSelect.value;
     targetHintText.textContent = selectedShow;
-
-    const options = [
-      "I Want You",
-      selectedShow,
-      "ENGENE"
-    ];
-    
+    const options = ["I Want You", selectedShow, "ENGENE"];
     radioList.innerHTML = options.map(opt => `
       <label class="radio-item">
         <input type="radio" name="schedule" value="${opt}">
@@ -927,11 +328,7 @@
     const hh = String(tDate.getHours()).padStart(2, '0');
     const mm = String(tDate.getMinutes()).padStart(2, '0');
     const ss = String(tDate.getSeconds()).padStart(2, '0');
-    
-    targetNoticeDisplay.innerHTML = `
-      목표 오픈 시각: ${hh}시 ${mm}분 ${ss}초 00밀리초<br>
-      <span class="danger-highlight">🔥 매크로 경쟁 마감 컷: 정각 후 단 +0.30초 이내만 세이프!</span>
-    `;
+    targetNoticeDisplay.innerHTML = `목표 오픈 시각: ${hh}시 ${mm}분 ${ss}초 00밀리초<br><span class="danger-highlight">🔥 매크로 경쟁 마감 컷: 정각 후 단 +0.25초 이내만 세이프!</span>`;
   }
 
   capacityInput.addEventListener('change', updateTargetNotice);
@@ -941,11 +338,7 @@
     const target = new Date(now.getTime() + seconds * 1000);
     target.setMilliseconds(0);
     targetTimestamp = target.getTime();
-
-    const hh = String(target.getHours()).padStart(2, '0');
-    const mm = String(target.getMinutes()).padStart(2, '0');
-    const ss = String(target.getSeconds()).padStart(2, '0');
-    targetTimeInput.value = `${hh}:${mm}:${ss}`;
+    targetTimeInput.value = `${String(target.getHours()).padStart(2, '0')}:${String(target.getMinutes()).padStart(2, '0')}:${String(target.getSeconds()).padStart(2, '0')}`;
     updateTargetNotice();
     renderRadioOptions();
   }
@@ -959,40 +352,26 @@
     updateTargetNotice();
   });
 
-  set10SecBtn.addEventListener('click', () => {
-    setTargetSecondsFromNow(10);
-  });
+  set10SecBtn.addEventListener('click', () => setTargetSecondsFromNow(10));
 
   initShowSelect();
   syncServerTime();
 
-  // 시계 렌더링 루프 (백그라운드 끊김 방지 백업 포함)
   function updateClock() {
     const now = getServerNow();
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
     const ss = String(now.getSeconds()).padStart(2, '0');
     const ms = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
-
     const timeHtml = `${hh}:${mm}:${ss}<span class="ms">.${ms}</span>`;
     if (clockEl) clockEl.innerHTML = timeHtml;
     if (footerClockEl) footerClockEl.innerHTML = timeHtml;
   }
-
-  function clockLoop() {
-    updateClock();
-    requestAnimationFrame(clockLoop);
-  }
-  requestAnimationFrame(clockLoop);
+  requestAnimationFrame(function loop() { updateClock(); requestAnimationFrame(loop); });
   setInterval(updateClock, 50);
 
-  // 로컬 스토리지 기록 관리
   function getHistory() {
-    try {
-      return JSON.parse(localStorage.getItem('formlim_history')) || [];
-    } catch(e) {
-      return [];
-    }
+    try { return JSON.parse(localStorage.getItem('formlim_history')) || []; } catch(e) { return []; }
   }
 
   function saveRecord(record) {
@@ -1012,7 +391,6 @@
   function refreshModalUI() {
     const history = getHistory();
     const successRecords = history.filter(item => item.isSuccess);
-    
     if (successRecords.length > 0) {
       successRecords.sort((a, b) => a.elapsed - b.elapsed);
       const pb = successRecords[0];
@@ -1020,141 +398,61 @@
     } else {
       modalPbContent.innerHTML = `아직 성공한 기록이 없습니다. 합격을 목표로 도전해보세요!`;
     }
-
-    if (history.length === 0) {
-      modalHistoryList.innerHTML = `<div style="text-align:center; color:#888; padding:10px;">저장된 기록이 없습니다.</div>`;
-    } else {
-      modalHistoryList.innerHTML = history.map(item => `
-        <div class="history-item ${item.isSuccess ? 'success-item' : 'fail-item'}">
-          <div>
-            <strong>+${item.elapsed.toFixed(2)}초</strong> (${item.rank}등)
-            <span style="font-size:10px; color:#666; margin-left:4px;">${item.isSuccess ? '✅ 성공' : '❌ 실패'}</span>
-          </div>
-          <div style="color:#888; font-size:10px;">${item.date}</div>
-        </div>
-      `).join('');
-    }
+    modalHistoryList.innerHTML = history.length === 0 ? `<div style="text-align:center; color:#888; padding:10px;">저장된 기록이 없습니다.</div>` : history.map(item => `
+      <div class="history-item ${item.isSuccess ? 'success-item' : 'fail-item'}">
+        <div><strong>+${item.elapsed.toFixed(2)}초</strong> (${item.rank}등) <span style="font-size:10px; color:#666;">${item.isSuccess ? '✅ 성공' : '❌ 실패'}</span></div>
+        <div style="color:#888; font-size:10px;">${item.date}</div>
+      </div>
+    `).join('');
   }
 
-  function openRecordModal() {
-    refreshModalUI();
-    recordModal.classList.remove('hidden');
-  }
-
-  function closeRecordModal() {
-    recordModal.classList.add('hidden');
-  }
+  function openRecordModal() { refreshModalUI(); recordModal.classList.remove('hidden'); }
+  function closeRecordModal() { recordModal.classList.add('hidden'); }
 
   finalSubmitBtn.addEventListener('click', () => {
     const clickTime = getServerNow().getTime();
-
     if (targetTimestamp && clickTime < targetTimestamp) {
-      const earlySec = ((targetTimestamp - clickTime) / 1000).toFixed(2);
-      alert(`아직 신청 가능한 시간이 아닙니다! (오픈 시각보다 ${earlySec}초 빠릅니다)\n하단 시계를 보고 정각 00초 이후에 눌러주세요.`);
+      alert(`아직 신청 가능한 시간이 아닙니다! (${((targetTimestamp - clickTime)/1000).toFixed(2)}초 빠름)`);
       return;
     }
 
     const userName = document.getElementById('userName').value.trim();
-    const countryCode = document.getElementById('countryCode').value;
     const userPhone = document.getElementById('userPhone').value.trim();
     const userBirth = document.getElementById('userBirth').value.trim();
     const selectedSchedule = document.querySelector('input[name="schedule"]:checked');
 
-    if (!userName) {
-      alert('신청자 이름을 입력해 주세요.');
-      return;
-    }
-    if (!userPhone) {
-      alert('전화번호를 입력해 주세요.');
-      return;
-    }
-    if (!userBirth) {
-      alert('생년월일 8자리를 입력해 주세요.');
-      return;
-    }
-    if (!selectedSchedule) {
-      alert('참여를 희망하는 이벤트명을 선택해 주세요.');
+    if (!userName || !userPhone || !userBirth || !selectedSchedule) {
+      alert('모든 필수 항목을 입력 및 선택해 주세요.');
       return;
     }
 
     const totalElapsed = (clickTime - targetTimestamp) / 1000;
     const capacity = Math.max(10, parseInt(capacityInput.value, 10) || 150);
     const targetShow = showSelect.value;
-
     const isCorrectOption = selectedSchedule.value === targetShow;
-    const cutoffSec = 0.30; 
+    const cutoffSec = 0.25;
     const isSuccess = (totalElapsed <= cutoffSec) && isCorrectOption;
 
-    let estimatedRank;
-    if (totalElapsed <= 0.02) {
-      estimatedRank = Math.floor(Math.random() * 5) + 1;
-    } else if (totalElapsed <= cutoffSec) {
-      const ratio = totalElapsed / cutoffSec;
-      estimatedRank = Math.min(capacity, Math.max(1, Math.floor(ratio * capacity)));
-    } else {
-      const overTime = totalElapsed - cutoffSec;
-      estimatedRank = Math.floor(capacity + 1 + overTime * 800);
-    }
+    let estimatedRank = totalElapsed <= 0.02 ? Math.floor(Math.random() * 5) + 1 : (totalElapsed <= cutoffSec ? Math.min(capacity, Math.max(1, Math.floor((totalElapsed / cutoffSec) * capacity))) : Math.floor(capacity + 1 + (totalElapsed - cutoffSec) * 800));
 
     const nowD = new Date();
-    const dateStr = `${String(nowD.getHours()).padStart(2,'0')}:${String(nowD.getMinutes()).padStart(2,'0')}:${String(nowD.getSeconds()).padStart(2,'0')}`;
-    
-    const currentRecord = {
-      elapsed: totalElapsed,
-      rank: estimatedRank,
-      capacity: capacity,
-      isSuccess: isSuccess,
-      date: dateStr
-    };
-
-    saveRecord(currentRecord);
+    saveRecord({ elapsed: totalElapsed, rank: estimatedRank, capacity, isSuccess, date: `${String(nowD.getHours()).padStart(2,'0')}:${String(nowD.getMinutes()).padStart(2,'0')}:${String(nowD.getSeconds()).padStart(2,'0')}` });
 
     headerTitle.textContent = '신청 상세';
-
-    if (isSuccess) {
-      statusIcon.className = 'status-icon success';
-      statusIcon.textContent = '✓';
-      completeTitle.textContent = '이벤트 신청이 완료되었습니다';
-    } else if (!isCorrectOption) {
-      statusIcon.className = 'status-icon fail';
-      statusIcon.textContent = '!';
-      completeTitle.textContent = '신청 완료 (선택지 오답)';
-    } else {
-      statusIcon.className = 'status-icon fail';
-      statusIcon.textContent = '✕';
-      completeTitle.textContent = '이벤트 신청이 완료되었습니다 (정원 초과)';
-    }
+    statusIcon.className = `status-icon ${isSuccess ? 'success' : 'fail'}`;
+    statusIcon.textContent = isSuccess ? '✓' : (!isCorrectOption ? '!' : '✕');
+    completeTitle.textContent = isSuccess ? '이벤트 신청이 완료되었습니다' : (!isCorrectOption ? '신청 완료 (선택지 오답)' : '이벤트 신청이 완료되었습니다 (정원 초과)');
 
     resultSummary.innerHTML = `
       <div>• <strong>신청자:</strong> ${userName} (${userBirth})</div>
-      <div>• <strong>연락처:</strong> ${countryCode} ${userPhone}</div>
+      <div>• <strong>연락처:</strong> ${document.getElementById('countryCode').value} ${userPhone}</div>
       <div>• <strong>선택 이벤트:</strong> ${selectedSchedule.value} ${isCorrectOption ? '✅' : '❌(오답)'}</div>
       <div>• <strong>모집 정원 / 예상 등수:</strong> ${capacity}명 중 <strong>약 ${estimatedRank}등</strong></div>
       <div>• <strong>내 클릭 반응 속도:</strong> 정각 후 <strong>+${totalElapsed.toFixed(2)}초</strong></div>
     `;
 
-    if (!isCorrectOption) {
-      feedbackBox.className = 'feedback-card fail';
-      feedbackBox.innerHTML = `
-        <span class="feedback-title">⚠️ 이벤트 선택 오류!</span>
-        목표 이벤트는 <strong>[${targetShow}]</strong>입니다. 정확한 선택지를 골라주세요!
-      `;
-    } else if (isSuccess) {
-      feedbackBox.className = 'feedback-card success';
-      feedbackBox.innerHTML = `
-        <span class="feedback-title">🎉 선착순 합격 성공!</span>
-        • 정각 오픈 후 클릭 기록: <strong>+${totalElapsed.toFixed(2)}초</strong> (예상 <strong>${estimatedRank}등</strong>)<br>
-        빛의 속도로 정확하게 접수되었습니다!
-      `;
-    } else {
-      const gap = (totalElapsed - cutoffSec).toFixed(2);
-      feedbackBox.className = 'feedback-card fail';
-      feedbackBox.innerHTML = `
-        <span class="feedback-title">🔥 경쟁자들에게 밀려 탈락! (${gap}초 늦음)</span>
-        정원 ${capacity}명 마감보다 늦어 약 <strong>${estimatedRank}등</strong>으로 밀렸습니다.<br><br>
-        💡 <strong>팁:</strong> 하단 실시간 시계가 <strong>00초 00밀리초</strong>가 되는 순간 망설임 없이 바로 클릭해 보세요!
-      `;
-    }
+    feedbackBox.className = `feedback-card ${isSuccess ? 'success' : 'fail'}`;
+    feedbackBox.innerHTML = !isCorrectOption ? `<span class="feedback-title">⚠️ 이벤트 선택 오류!</span>목표 이벤트는 <strong>[${targetShow}]</strong>입니다.` : (isSuccess ? `<span class="feedback-title">🎉 선착순 합격 성공!</span>+${totalElapsed.toFixed(2)}초 (예상 ${estimatedRank}등)` : `<span class="feedback-title">🔥 탈락! (+${(totalElapsed - cutoffSec).toFixed(2)}초 늦음)</span>정원 ${capacity}명 마감보다 늦었습니다.`);
 
     formStep.classList.add('hidden');
     formFooter.classList.add('hidden');
@@ -1172,6 +470,5 @@
     window.scrollTo(0, 0);
   });
 </script>
-
 </body>
 </html>
